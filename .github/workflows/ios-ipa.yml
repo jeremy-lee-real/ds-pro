@@ -96,12 +96,46 @@ jobs:
           echo "cargo: $(command -v cargo || echo missing)"
           echo "ld.lld: $(command -v ld.lld || echo missing)"
 
+      - name: 预编译设备切片（Node 宿主 + iSH 内核）
+        run: |
+          # Xcode 的 embed-engine 阶段本来会自己编这两块。先在这里单独编一遍：
+          # 构建阶段里的输出会被 check-archive.sh 重定向进临时文件，出错只剩 summary；
+          # 放在普通步骤里跑，失败原因就直接打在日志上。
+          mkdir -p app/ios/Engine/build/iphoneos
+          bash tooling/ios/build-engine-native.sh iphoneos "$PWD/app/ios/Engine/build/iphoneos"
+          bash tooling/ios/build-guest-addon.sh iphoneos "$PWD/app/ios/Engine/build/iphoneos/guest"
+          # 与 embed-engine.sh 里 .inputs 的算法逐字一致，编过之后阶段内不再重复编译。
+          inputs="$(cat runtime/ios/host/* runtime/ohos/host/publication_binding.cc \
+            app/ohos/entry/src/main/cpp/host_core.cpp app/ohos/entry/src/main/cpp/host_core.h \
+            tooling/ios/build-engine-native.sh tooling/ios/embed-engine.sh | shasum -a 256)"
+          printf '%s' "$inputs" > app/ios/Engine/build/iphoneos/.inputs
+          ls -la app/ios/Engine/build/iphoneos
+          ls -la app/ios/Engine/build/iphoneos/guest
+
       - name: 归档并打包未签名 IPA
         run: |
           # check-archive.sh：先编译手机构建库，flutter build ios --config-only 写配置，
-          # xcodebuild archive 触发 Xcode 里的 embed-engine 阶段（编译 iSH、Node 宿主并嵌入），
-          # 然后逐项校验 Runner.app，最后打成 $RUNNER_TEMP/DSH-Go-unsigned.ipa。
+          # xcodebuild archive 触发 Xcode 里的 embed-engine 阶段，逐项校验 Runner.app，
+          # 最后打成 $RUNNER_TEMP/DSH-Go-unsigned.ipa。
+          # 它把 xcodebuild 的输出放在 $TMPDIR 下的临时文件里，失败时只 tail -5。
+          # 这里把 TMPDIR 指到 RUNNER_TEMP，好在失败时把整份输出捞出来。
+          export TMPDIR="$RUNNER_TEMP/build-logs"
+          mkdir -p "$TMPDIR"
+          set +e
           bash tooling/ios/check-archive.sh
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            for f in "$TMPDIR"/tmp.*; do
+              [ -f "$f" ] || continue
+              echo "==== $(basename "$f") 最后 120 行 ===="
+              tail -n 120 "$f"
+            done
+            body="$(for f in "$TMPDIR"/tmp.*; do tail -n 80 "$f" 2>/dev/null; done \
+              | sed -e 's/%/%25/g' -e 's/\r//g' | tr '\n' '|' | cut -c1-4000)"
+            printf '::error title=archive log tail::%s\n' "$body"
+            exit "$status"
+          fi
+          set -e
           version="$(sed -n 's/^version: *\([0-9][0-9.]*\).*/\1/p' app/pubspec.yaml | head -1)"
           ipa="$RUNNER_TEMP/DS-Pro-${version}-ios-unsigned.ipa"
           cp "$RUNNER_TEMP/DSH-Go-unsigned.ipa" "$ipa"
@@ -127,6 +161,7 @@ jobs:
         with:
           name: ios-build-logs
           path: |
+            ${{ runner.temp }}/build-logs/*
             ${{ runner.temp }}/*.log
             ${{ runner.temp }}/*.xcactivitylog
             app/ios/Engine/build/**/*.log
