@@ -22,11 +22,13 @@ enum ApkFlavor {
   };
 }
 
-/// File name of the APK for [version] and [flavor]: `dsh-go-1.2.0-arm64.apk`.
+/// File name of the APK for [version] and [flavor]: `DS-Pro-1.2.0-arm64.apk`.
 /// No build number: GitHub rewrites `+` in asset names.
-String apkAssetName(AppVersion version, ApkFlavor flavor) => 'dsh-go-${version.name}-${flavor.name}.apk';
+String apkAssetName(AppVersion version, ApkFlavor flavor) => 'DS-Pro-${version.name}-${flavor.name}.apk';
 
-final _apkAssetPattern = RegExp(r'^dsh-go-(.+)-(arm64|x64)\.apk$');
+/// Release assets this app recognises. `dsh-go-…` is kept so a manifest that
+/// still names an upstream file, and an old cache, keep parsing.
+final _apkAssetPattern = RegExp(r'^(?:DS-Pro|dsh-go)-(.+)-(arm64|x64)\.apk$');
 
 /// What a manifest may name a file: it becomes a path in the download
 /// directory, so nothing that climbs out of it.

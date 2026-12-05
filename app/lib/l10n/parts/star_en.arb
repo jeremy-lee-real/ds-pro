@@ -20,5 +20,8 @@
   "starPromptStar": "Star it on GitHub",
   "starPromptDone": "Already starred",
   "starPromptLater": "Maybe later",
-  "starSettingsTitle": "Star DS Pro on GitHub"
+  "starSettingsTitle": "Star DS Pro on GitHub",
+  "starMonthTitle": "DS Pro is one month old⁠~",
+  "starMonthBody": "In its first month of public beta, DS Pro shipped 20+ releases and loads of new features, and it’s still free and open source. The more Stars, the more people find it — on its one-month birthday, would you give it one?",
+  "starMonthPlea": "Over 35,000 people have starred it already — yours is the one missing⁠~ Help make AI for everyone!"
 }

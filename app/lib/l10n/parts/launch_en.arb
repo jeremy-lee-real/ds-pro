@@ -37,5 +37,7 @@
   "iconShortcutUnsupported": "This home screen doesn’t take shortcuts",
   "iconShortcutFailed": "Couldn’t add it. Try again later.",
   "searchKwLaunchScreen": "splash,startup,launch animation,opening screen",
-  "searchKwIconShortcut": "shortcut,custom icon,home screen picture"
+  "searchKwIconShortcut": "shortcut,custom icon,home screen picture",
+  "launchSound": "Play sound",
+  "launchSoundHint": "The video's own sound; quiet when your phone is on silent or vibrate"
 }

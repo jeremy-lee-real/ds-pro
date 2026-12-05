@@ -44,5 +44,7 @@
   "iconShortcutUnsupported": "这个桌面不支持添加快捷方式",
   "iconShortcutFailed": "没能添加，稍后再试",
   "searchKwLaunchScreen": "开屏,启动动画,闪屏,开机画面,欢迎画面",
-  "searchKwIconShortcut": "快捷方式,自定义图标,桌面图片,换图标"
+  "searchKwIconShortcut": "快捷方式,自定义图标,桌面图片,换图标",
+  "launchSound": "播放声音",
+  "launchSoundHint": "视频自带的声音，手机静音或振动时不响"
 }

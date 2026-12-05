@@ -771,5 +771,13 @@
         "type": "String"
       }
     }
+  },
+  "chatHeaderJobs": "{count} 个后台任务",
+  "@chatHeaderJobs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

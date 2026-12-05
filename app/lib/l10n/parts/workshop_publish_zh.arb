@@ -136,5 +136,6 @@
   "workshopPublishLetGoConfirm": "放下记录",
   "workshopPublishLetGoDone": "已放下本机的记录",
   "workshopPublishLetGoStale": "记录刚刚有变化，再点一次重新确认。",
-  "workshopPublishLetGoUnsupported": "这个版本没法在这里放下记录。"
+  "workshopPublishLetGoUnsupported": "这个版本没法在这里放下记录。",
+  "workshopPublishThemesIssue": "没能读出本机的主题包。"
 }

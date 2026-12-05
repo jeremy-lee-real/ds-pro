@@ -1294,5 +1294,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "companionLogSteps": "{count} 步",
+  "@companionLogSteps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "companionLogFilterAll": "全部",
+  "companionLogFilterMedia": "图片和文件",
+  "companionLogFilterScreen": "她看屏说的",
+  "companionLogSearch": "搜索聊天记录",
+  "companionLogNoMatch": "没有找到相关的记录。",
+  "companionLogScreenTag": "看屏",
+  "companionLogExpand": "展开聊天记录",
+  "companionLogCollapse": "回到小屋"
 }

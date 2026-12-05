@@ -1,20 +1,36 @@
 {
   "companionPhoneConnectionReplaced": "A newer phone connection took over this session. Return to the current companion session and try again.",
-  "@companionPhoneConnectionReplaced": {"description": "A newer callback owner replaced this pending phone connection."},
+  "@companionPhoneConnectionReplaced": {
+    "description": "A newer callback owner replaced this pending phone connection."
+  },
   "companionPhoneSessionUnavailable": "The host cannot find this companion session, or its preset has changed. Reopen the companion room.",
-  "@companionPhoneSessionUnavailable": {"description": "The current session no longer resolves to the selected companion."},
+  "@companionPhoneSessionUnavailable": {
+    "description": "The current session no longer resolves to the selected companion."
+  },
   "companionPhoneToolsConflict": "The host could not connect the phone tools for this turn. Reopen the current companion session and try again.",
-  "@companionPhoneToolsConflict": {"description": "An older host rejected the companion phone connection without a specific reason code."},
+  "@companionPhoneToolsConflict": {
+    "description": "An older host rejected the companion phone connection without a specific reason code."
+  },
   "companionHostSelectionChanged": "The host session selection changed. Check the current session before sending again.",
-  "@companionHostSelectionChanged": {"description": "Companion session status displayed in the room."},
+  "@companionHostSelectionChanged": {
+    "description": "Companion session status displayed in the room."
+  },
   "companionLocalDisconnected": "The on-device engine is disconnected. Check that it is running.",
-  "@companionLocalDisconnected": {"description": "Companion session status displayed in the room."},
+  "@companionLocalDisconnected": {
+    "description": "Companion session status displayed in the room."
+  },
   "companionLocalUnavailable": "The on-device engine cannot open the companion session. Check the engine and its companion preset.",
-  "@companionLocalUnavailable": {"description": "Companion session status displayed in the room."},
+  "@companionLocalUnavailable": {
+    "description": "Companion session status displayed in the room."
+  },
   "companionLocalModelUnavailable": "The on-device engine cannot use this companion’s previously selected model. Check its model settings.",
-  "@companionLocalModelUnavailable": {"description": "Companion session status displayed in the room."},
+  "@companionLocalModelUnavailable": {
+    "description": "Companion session status displayed in the room."
+  },
   "companionContinuedOnPhone": "The host has not received this message. This turn will use light mode.",
-  "@companionContinuedOnPhone": {"description": "One-turn phone fallback after confirming the host prompt was never dispatched."},
+  "@companionContinuedOnPhone": {
+    "description": "One-turn phone fallback after confirming the host prompt was never dispatched."
+  },
   "companionLogOnDevice": "On-device history",
   "@companionLogOnDevice": {
     "description": "Open this companion's local SQLite and earlier phone conversations."
@@ -22,7 +38,11 @@
   "companionSessionUsingTool": "Using {tool}",
   "@companionSessionUsingTool": {
     "description": "Current tool activity in a companion session, shown on a floating or notification surface.",
-    "placeholders": {"tool": {"type": "String"}}
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
   },
   "companionTitle": "Companion room",
   "companionEntrySubtitle": "Spend some time with her",
@@ -1086,13 +1106,21 @@
   "companionScreenChatty": "Chatty",
   "companionScreenChattyHint": "Talks with you more often",
   "companionScreenLive": "Live",
-  "@companionScreenLive": {"description": "Highest screen-watching frequency: she keeps watching and may speak several times a minute."},
+  "@companionScreenLive": {
+    "description": "Highest screen-watching frequency: she keeps watching and may speak several times a minute."
+  },
   "companionScreenLiveHint": "Keeps watching and can speak up several times a minute",
-  "@companionScreenLiveHint": {"description": "Subtitle of the Live frequency option."},
+  "@companionScreenLiveHint": {
+    "description": "Subtitle of the Live frequency option."
+  },
   "companionScreenPerHour": "Most lines an hour",
-  "@companionScreenPerHour": {"description": "Caption above the choices for how many times an hour she may speak while watching the screen; quips count too."},
+  "@companionScreenPerHour": {
+    "description": "Caption above the choices for how many times an hour she may speak while watching the screen; quips count too."
+  },
   "companionScreenPerHourNone": "No limit",
-  "@companionScreenPerHourNone": {"description": "Default choice: no hourly limit on what she says while watching the screen."},
+  "@companionScreenPerHourNone": {
+    "description": "Default choice: no hourly limit on what she says while watching the screen."
+  },
   "companionScreenUsageAccess": "Let her know which app you're using",
   "companionScreenCost": "About ¥{amount} today",
   "@companionScreenCost": {
@@ -1234,5 +1262,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "companionLogSteps": "{count, plural, =1{1 step} other{{count} steps}}",
+  "@companionLogSteps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "companionLogFilterAll": "All",
+  "companionLogFilterMedia": "Images & files",
+  "companionLogFilterScreen": "About your screen",
+  "companionLogSearch": "Search messages",
+  "companionLogNoMatch": "Nothing matches.",
+  "companionLogScreenTag": "On screen",
+  "companionLogExpand": "Expand the log",
+  "companionLogCollapse": "Back to the room"
 }

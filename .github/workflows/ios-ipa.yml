@@ -1,0 +1,135 @@
+# DS Pro 的未签名 iOS IPA。
+#
+# 和 .github/workflows/ios-compile.yml 的 engine job 是同一条链：同一个 Xcode、同一个 Flutter
+# （带 SHA256 校验）、同一批 tooling/ios 脚本；去掉的只是与产物无关的模拟器启动、引擎冒烟
+# 和 Swift 契约测试。产物是未签名的 .ipa —— 装到 iPhone 之前还要用自己的证书重签。
+#
+# 触发：把改动推到 dspro/ios-ipa 分支（刻意不推 main：main 会连带拉起 ci.yml 的全量检查和
+# ios-compile.yml 的 4 个 job，那是另一件事），或者手动 workflow_dispatch。
+name: DS Pro iOS IPA
+
+on:
+  push:
+    branches: [dspro/ios-ipa]
+    paths:
+      - 'app/**'
+      - 'tooling/ios/**'
+      - 'runtime/**'
+      - '.github/workflows/ios-ipa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 150
+    env:
+      FLUTTER_VERSION: 3.47.7
+      FLUTTER_SHA256: dd9da574c3168460550117eb0e8dd0313ae934fabf64a82a6d557fff5fd1422e
+      # 引擎准备阶段的下载与解包产物（约 1GB）。放在 workspace 的上一级：prepare-inputs.py
+      # 拒绝仓库内的路径。
+      DSH_IOS_ENGINE_WORK: ${{ github.workspace }}/../ios-engine-work
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 选择 Xcode
+        run: |
+          # ios-compile.yml 钉的是 Xcode 26.6；镜像哪天换了版本，就退到最新的那个。
+          if [ -d /Applications/Xcode_26.6.app ]; then
+            xcode=/Applications/Xcode_26.6.app
+          else
+            xcode="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          fi
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          export DEVELOPER_DIR="$xcode/Contents/Developer"
+          sw_vers
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphone
+
+      - name: 安装 Flutter
+        run: |
+          archive="flutter_macos_arm64_${FLUTTER_VERSION}-stable.zip"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/$archive"
+          echo "$FLUTTER_SHA256  $RUNNER_TEMP/$archive" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/$archive" -x 'flutter/bin/cache/artifacts/engine/android-*/*' -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: 解析依赖并生成本地化
+        run: |
+          flutter --version
+          python3 app/tool/l10n_merge.py --no-gen
+          cd app
+          flutter pub get --enforce-lockfile
+          flutter gen-l10n
+
+      - name: 准备引擎（NodeMobile、runtime 归档、两个原生 addon）
+        run: |
+          python3 --version
+          bash tooling/ios/prepare-engine.sh
+          ls -la app/ios/Engine
+
+      - name: 安装 iSH 与手机构建工具
+        run: |
+          # Xcode 的构建阶段会再调一次 build-guest-addon → build-ish，这些必须在 PATH 上。
+          # Homebrew 把 ld.lld 单独做成一个 formula，不在 llvm 里。
+          brew install llvm lld
+          python3 -m venv "$RUNNER_TEMP/ish-tools"
+          "$RUNNER_TEMP/ish-tools/bin/pip" install meson==1.7.2 ninja==1.11.1.4
+          for dir in "$RUNNER_TEMP/ish-tools/bin" "$(brew --prefix llvm)/bin" "$(brew --prefix lld)/bin"; do
+            echo "$dir" >> "$GITHUB_PATH"
+          done
+          # 手机侧的 Rust 库（tooling/ios/phone-self-runner）按仓库里的 rust-toolchain.toml 定版本。
+          if ! command -v cargo >/dev/null 2>&1; then
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          fi
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          echo "cargo: $(command -v cargo || echo missing)"
+          echo "ld.lld: $(command -v ld.lld || echo missing)"
+
+      - name: 归档并打包未签名 IPA
+        run: |
+          # check-archive.sh：先编译手机构建库，flutter build ios --config-only 写配置，
+          # xcodebuild archive 触发 Xcode 里的 embed-engine 阶段（编译 iSH、Node 宿主并嵌入），
+          # 然后逐项校验 Runner.app，最后打成 $RUNNER_TEMP/DSH-Go-unsigned.ipa。
+          bash tooling/ios/check-archive.sh
+          version="$(sed -n 's/^version: *\([0-9][0-9.]*\).*/\1/p' app/pubspec.yaml | head -1)"
+          ipa="$RUNNER_TEMP/DS-Pro-${version}-ios-unsigned.ipa"
+          cp "$RUNNER_TEMP/DSH-Go-unsigned.ipa" "$ipa"
+          shasum -a 256 "$ipa"
+          du -h "$ipa"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' \
+            "$RUNNER_TEMP/ipa/Payload/Runner.app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' \
+            "$RUNNER_TEMP/ipa/Payload/Runner.app/Info.plist"
+
+      - name: 上传 IPA
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ios-unsigned-ipa
+          path: ${{ runner.temp }}/DS-Pro-*-ios-unsigned.ipa
+          compression-level: 0
+          retention-days: 30
+
+      - name: 失败时留下构建日志
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ios-build-logs
+          path: |
+            ${{ runner.temp }}/*.log
+            ${{ runner.temp }}/*.xcactivitylog
+            app/ios/Engine/build/**/*.log
+            app/ios/Engine/build/**/*.txt
+          if-no-files-found: ignore
+          retention-days: 7

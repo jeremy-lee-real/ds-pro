@@ -1,10 +1,11 @@
 // The goal bar's actions: a sheet with the whole goal and 编辑 / 暂停 / 恢复 /
-// 清除 (DS ProalBar's icon actions), the multi-line editor, and the 清除
+// 清除 (DSH GoalBar's icon actions), the multi-line editor, and the 清除
 // confirmation.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/goal_dock_state.dart';
 import '../../common/app_dialog.dart';
@@ -236,6 +237,7 @@ Future<void> runGoalActions(BuildContext context, WidgetRef ref, String sessionI
       problem = await controller.resume();
     case GoalAction.clear:
       if (!await confirmClearGoal(context, goal.goal.objective)) return;
+      Feel.thud();
       problem = await controller.clear();
   }
   if (problem != null && context.mounted) {
