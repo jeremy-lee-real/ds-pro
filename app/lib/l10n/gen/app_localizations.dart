@@ -20499,13 +20499,13 @@ abstract class L10n {
   /// No description provided for @hubHardwareEnterSends.
   ///
   /// In zh, this message translates to:
-  /// **'外接键盘按 Enter 发送'**
+  /// **'Enter 发送'**
   String get hubHardwareEnterSends;
 
   /// No description provided for @hubHardwareEnterSendsHint.
   ///
   /// In zh, this message translates to:
-  /// **'开启后，Shift+Enter 换行。屏幕键盘仍换行；Ctrl/⌘+Enter 始终可发送。'**
+  /// **'开启后，Enter 发送（屏幕键盘也生效），Shift+Enter 换行；Ctrl/⌘+Enter 始终发送。'**
   String get hubHardwareEnterSendsHint;
 
   /// No description provided for @hubQuickPanel.

@@ -64,4 +64,15 @@ class CrashClassifierTest {
         assertFalse(matches(126, listOf(cwd, exec), ready = 1L))
         assertFalse(matches(126, listOf(cwd, exec, "No space left on device")))
     }
+
+    @Test fun seccompAndCwdFailuresTriggerThePurePtraceRetry() {
+        val cwd = "sh: 0: getcwd() failed: Function not implemented"
+        val exec = "/bin/sh: 1: exec: /usr/local/bin/dsh: Bad address"
+        assertTrue(CrashClassifier.isProotSeccompFailure(126, listOf(cwd, exec)))
+        assertFalse(CrashClassifier.isProotSeccompFailure(126, listOf(cwd)))
+        assertFalse(CrashClassifier.isProotSeccompFailure(1, listOf(cwd, exec)))
+        assertTrue(CrashClassifier.isProotCwdFailure(1, listOf("node: process.cwd failed with ENOSYS")))
+        assertTrue(CrashClassifier.isProotCwdFailure(182, listOf("uv_cwd: Function not implemented")))
+        assertFalse(CrashClassifier.isProotCwdFailure(2, listOf("uv_cwd")))
+    }
 }

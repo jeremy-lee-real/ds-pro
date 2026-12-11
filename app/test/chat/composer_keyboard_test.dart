@@ -56,7 +56,7 @@ void main() {
     });
   }
 
-  testWidgets('opt-in Enter sends once; Shift+Enter and software IME keep newlines', (tester) async {
+  testWidgets('opt-in Enter sends once; Shift+Enter keeps a newline; the IME key sends', (tester) async {
     var sends = 0;
     final (input, _) = await pump(tester, text: '草稿', enterSends: true, send: () => sends++);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -66,9 +66,17 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     expect(sends, 1);
+    expect(tester.widget<TextField>(find.byType(TextField)).textInputAction, TextInputAction.send);
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    expect(sends, 2);
+  });
+
+  testWidgets('without the opt-in the software keyboard keeps newlines', (tester) async {
+    var sends = 0;
+    await pump(tester, text: '草稿', send: () => sends++);
     expect(tester.widget<TextField>(find.byType(TextField)).textInputAction, TextInputAction.newline);
-    await tester.testTextInput.receiveAction(TextInputAction.newline);
-    expect(sends, 1);
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    expect(sends, 0);
   });
 
   testWidgets('holding Enter does not send repeatedly or insert repeat newlines', (tester) async {

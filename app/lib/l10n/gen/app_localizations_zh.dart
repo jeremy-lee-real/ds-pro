@@ -11064,10 +11064,10 @@ class L10nZh extends L10n {
   String get hubPermissionPhoneConfirm => '手机操控确认';
 
   @override
-  String get hubHardwareEnterSends => '外接键盘按 Enter 发送';
+  String get hubHardwareEnterSends => 'Enter 发送';
 
   @override
-  String get hubHardwareEnterSendsHint => '开启后，Shift+Enter 换行。屏幕键盘仍换行；Ctrl/⌘+Enter 始终可发送。';
+  String get hubHardwareEnterSendsHint => '开启后，Enter 发送（屏幕键盘也生效），Shift+Enter 换行；Ctrl/⌘+Enter 始终发送。';
 
   @override
   String get hubQuickPanel => '左滑快捷入口';

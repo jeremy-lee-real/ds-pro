@@ -248,6 +248,16 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
     widget.onSend();
   }
 
+  /// The soft keyboard's send key. The hardware Enter path is handled by
+  /// _hardwareKey; this one is for the IME and only runs when plain Enter is
+  /// set to send.
+  void _imeSend() {
+    final draft = widget.controller.text.trim().isNotEmpty || widget.hasAttachments || widget.sendWhenEmpty;
+    if (!draft || !widget.connected || !widget.sessionReady || widget.busy) return;
+    if (widget.voice?.active ?? false) return;
+    _send();
+  }
+
   void _stop() {
     if (!widget.connected || !widget.sessionReady || widget.busy || widget.stopping) return;
     Feel.moment(Haptic.stopped, Cue.stopped);
@@ -488,7 +498,8 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                   minLines: 1,
                   maxLines: widget.maxLines,
                   keyboardType: TextInputType.multiline,
-                  textInputAction: TextInputAction.newline,
+                  textInputAction: widget.hardwareEnterSends ? TextInputAction.send : TextInputAction.newline,
+                  onSubmitted: widget.hardwareEnterSends ? (_) => _imeSend() : null,
                   textCapitalization: TextCapitalization.sentences,
                   style: textStyle,
                   cursorColor: theme.colorScheme.primary,

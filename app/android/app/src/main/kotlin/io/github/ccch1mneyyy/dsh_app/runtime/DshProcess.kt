@@ -74,6 +74,13 @@ class DshProcess(
     var tawc: Boolean = false
         private set
 
+    /** This PRoot launch disables its seccomp accelerator and uses pure ptrace. */
+    @Volatile var noSeccomp: Boolean = false
+        private set
+
+    /** This process is the compatible PRoot launch, not Direct or tawcroot. */
+    val prootLaunch: Boolean get() = !direct && !tawc
+
     val launchDiagnostics = LaunchDiagnostics()
     val executionMode: String? get() = launchDiagnostics.currentMode(process?.isAlive == true)
 
@@ -84,8 +91,9 @@ class DshProcess(
      * [binds] are extra proot `-b host:guest` mounts, inserted before the guest command.
      * [safe] boots the rescue profile instead of `web` (see [SafeMode.profileArg]).
      */
-    fun start(guestEnv: Map<String, String>, binds: List<String> = emptyList(), safe: Boolean = false, phone: Boolean = false, directEngine: Boolean = false, directFailed: Boolean = false, searchOverlay: Boolean = false, authOverlay: Boolean = false, speechOverlay: Boolean = false, tawcEngine: Boolean = false, tawcFailed: Boolean = false, onLaunchMethod: ((Boolean) -> Unit)? = null) {
+    fun start(guestEnv: Map<String, String>, binds: List<String> = emptyList(), safe: Boolean = false, phone: Boolean = false, directEngine: Boolean = false, directFailed: Boolean = false, searchOverlay: Boolean = false, authOverlay: Boolean = false, speechOverlay: Boolean = false, noSeccomp: Boolean = false, tawcEngine: Boolean = false, tawcFailed: Boolean = false, onLaunchMethod: ((Boolean) -> Unit)? = null) {
         check(process == null) { "already started" }
+        this.noSeccomp = noSeccomp
         // tawcroot wins over Direct when both are on; like Direct it needs PRoot's fake hard links gone.
         val tawcWanted = tawcEngine && !safe
         val tawcMissing = if (tawcWanted) TawcrootLaunch.unavailable(context.applicationInfo.nativeLibraryDir, android.os.Build.VERSION.SDK_INT) else null
@@ -206,12 +214,33 @@ class DshProcess(
             env.clear()
             env.putAll(tawcPlan.environment)
         }
+        // PRoot reads this before its first exec. Keep it host-side: /usr/bin/env -i clears
+        // everything after this point, so putting it in guestEnv would be too late.
+        // PRoot's script-expansion path writes a new argv array through ptrace; that is
+        // the next thing that fails in a HarmonyOS/DroiTong container (EFAULT at exec of
+        // the /usr/local/bin/dsh shell shim). Launch the shim's Node target directly
+        // instead: same arguments, no script shebang to expand.
+        if (prootLaunch) {
+            installNoClone3Launcher(builder)
+            val command = builder.command().toMutableList()
+            if (command.isNotEmpty()) {
+                command[command.lastIndex] = prootNodeCommand(command.last())
+                builder.command(command)
+            }
+        }
+        if (noSeccomp && prootLaunch) env["PROOT_NO_SECCOMP"] = "1"
 
         readyReported = false
         if (directFallbackReason == DirectLaunch.INCOMPATIBLE) listener.onLog("[dsh-app] direct fallback: proot hard-link backing files need compatible launch; user preference and data retained", "system")
         if (directFallbackReason == DirectLaunch.FAILED) listener.onLog("[dsh-app] direct fallback: direct launch failed before with this runtime; turn Direct on again to retry", "system")
         if (directFallbackReason == TawcrootLaunch.FAILED) listener.onLog("[dsh-app] tawcroot fallback: tawcroot failed to start before with this runtime; turn tawcroot on again to retry", "system")
-        listener.onLog("[dsh-app] launch method: ${if (tawc) "tawcroot" else if (direct) "direct-glibc" else "proot"}${if ((directEngine || tawcEngine) && safe) " (safe recovery)" else ""}", "system")
+        val method = when {
+            tawc -> "tawcroot"
+            direct -> "direct-glibc"
+            noSeccomp -> "proot (seccomp off)"
+            else -> "proot"
+        }
+        listener.onLog("[dsh-app] launch method: $method${if ((directEngine || tawcEngine) && safe) " (safe recovery)" else ""}", "system")
         listener.onLog("[dsh-app] launching ${builder.command().joinToString(" ") { redact(it) }}", "system")
         // stop() came in while this was being prepared: don't launch at all.
         if (stopping) {
@@ -256,6 +285,51 @@ class DshProcess(
             }
         }
         if (stopping) stop()
+    }
+
+    /**
+     * The bundled /usr/local/bin/dsh is a shell shim. PRoot has to expand its
+     * shebang and rewrite the guest argv array; in some containers that memory
+     * write fails with EFAULT, even though ordinary exec of an ELF works. The shim
+     * only selects the bundled Node and the boot-cache import, so reproduce that
+     * command directly and keep the shell out of the exec path.
+     */
+    private fun prootNodeCommand(command: String): String {
+        val prefix = "echo $$ > /tmp/dsh-web.pid; exec /usr/local/bin/dsh "
+        if (!command.startsWith(prefix)) return command
+        val rest = command.removePrefix(prefix)
+        val node = File(rootfs, "opt/node/bin/node")
+        val entry = File(rootfs, "opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js")
+        // Keep the shim for runtimes whose layout differs; this substitution is
+        // only the r15 layout the app currently bundles.
+        if (!node.isFile || !entry.isFile) return command
+        // The shim only preloads the boot cache for its first-argument "web"
+        // form. Safe mode uses "--profile ... web" and deliberately skips it.
+        val bootArg = if (rest == "web" || rest.startsWith("web ")) {
+            "--import=/opt/dsh-go/boot-cache.mjs "
+        } else {
+            ""
+        }
+        return "echo $$ > /tmp/dsh-web.pid; exec /opt/node/bin/node " +
+            bootArg + "/opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js " + rest
+    }
+
+    /**
+     * Put the clone3(2)->ENOSYS filter in a disposable native helper, then let
+     * the helper exec PRoot. The filter survives exec and is inherited by Node,
+     * so glibc falls back to clone(2) and no guest LD_PRELOAD is involved.
+     * Best effort: without the helper the launch is exactly as it was before.
+     */
+    private fun installNoClone3Launcher(builder: ProcessBuilder) {
+        val launcher = File(context.applicationInfo.nativeLibraryDir, "libnoclone3_launcher.so")
+        if (!launcher.isFile || !launcher.canExecute()) {
+            listener.onLog("[dsh-app] noclone3 launcher missing at ${launcher.absolutePath}", "system")
+            return
+        }
+        val command = builder.command().toMutableList()
+        command.add(0, launcher.absolutePath)
+        builder.command(command)
+        listener.onLog("[dsh-app] noclone3 launcher enabled", "system")
     }
 
     /**

@@ -114,6 +114,14 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         },
     )
     private val autoRestarts = ArrayDeque<Long>()
+    /**
+     * PRoot's seccomp accelerator is unusable inside some Android compatibility
+     * containers (HarmonyOS + DroiTong). Once a launch proves that, keep pure
+     * ptrace for later starts.
+     */
+    @Volatile private var prootNoSeccomp = prefs.getBoolean(K_PROOT_NO_SECCOMP, false)
+    /** One automatic retry per run; a failed compatibility retry must not loop. */
+    @Volatile private var prootNoSeccompRetrySpent = false
     @Volatile private var readyAt: Long? = null
     @Volatile private var healthyAt: Long? = null
 
@@ -176,6 +184,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         "tawcRecoveryAvailable" to (failure?.prootCompatibilityFailure == true && !currentModeSafe() &&
             tawcEngine().saved != true && tawcEngineUnavailable() == null),
         "currentExecutionMode" to process?.executionMode,
+        "prootNoSeccomp" to prootNoSeccomp,
         "launchSelectedMode" to lastLaunch?.selectedMode,
         "launchSpawned" to (lastLaunch?.spawned == true),
         "launchFailureReason" to lastLaunch?.failureReason,
@@ -670,7 +679,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 val direct = directEngine()
                 val tawc = tawcEngine()
                 p.start(env, if (storage) PhoneStorage.binds() else emptyList(), safe, phone, direct.requested, direct.failed, searchOverlay, authOverlay, speechOverlay,
-                    tawcEngine = tawc.saved == true, tawcFailed = tawc.failed) { actualDirect ->
+                    noSeccomp = prootNoSeccomp, tawcEngine = tawc.saved == true, tawcFailed = tawc.failed) { actualDirect ->
                     // SafeMode.prepare writes its own briefing; leave the original home untouched.
                     if (!safe) GuestSetup.writeAgentsMd(
                         installer.rootfs, storage, phone && PhoneControl.switchedOn(app), pendingVisualReplies, actualDirect,
@@ -812,10 +821,12 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                     mainFailure = null
                     safeState = SafeState.OFF
                     safeReason = null
+                    prootNoSeccomp = false
+                    prootNoSeccompRetrySpent = false
                 }
                 workspaceRecovery.set(false) { next ->
                     val edit = prefs.edit().remove(K_SAFE_STATE).remove(K_SAFE_REASON).remove(K_STRIKES).remove(K_FAILURE)
-                        .remove(K_MAIN_FAILURE).remove(K_MOVED)
+                        .remove(K_MAIN_FAILURE).remove(K_MOVED).remove(K_PROOT_NO_SECCOMP)
                     if (next) edit.putBoolean(K_WORKSPACE_RECOVERY, true) else edit.remove(K_WORKSPACE_RECOVERY)
                     edit.commit()
                 }
@@ -1142,9 +1153,15 @@ class RuntimeController private constructor(private val app: Context) : DshProce
             // RUNNING lets the app change it; a later disk read would not describe this boot.
             bootProfile = LastKnownGood.bootedAtReady(bootProfile) { LastKnownGood.read(installer.rootfs) }
         }
-        if (!runSafe) healthyAt = System.currentTimeMillis() + SafePolicy.HEALTHY_MS
-        log("[dsh-app] DSH is listening at $baseUrl${if (runSafe) " (safe mode)" else ""}", "system")
-        timeline.ready()?.let { log(it, "system") }
+                if (!runSafe) healthyAt = System.currentTimeMillis() + SafePolicy.HEALTHY_MS
+                log("[dsh-app] DSH is listening at $baseUrl${if (runSafe) " (safe mode)" else ""}", "system")
+                if (source.noSeccomp && !prefs.getBoolean(K_PROOT_NO_SECCOMP, false)) {
+                    // Only remember a mode that actually reached DSH. A failed retry must not
+                    // silently slow every later launch on a device where the guess was wrong.
+                    prefs.edit().putBoolean(K_PROOT_NO_SECCOMP, true).apply()
+                    log("[dsh-app] PRoot compatibility mode works; keeping seccomp acceleration off", "system")
+                }
+                timeline.ready()?.let { log(it, "system") }
         setPhase(Phase.RUNNING)
         PhoneControl.get(app).onEngineReady()
         val gen = runGen
@@ -1178,6 +1195,29 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 return
             }
             val tail = synchronized(runTail) { runTail.toList() }
+            // HarmonyOS + DroiTong: PRoot's seccomp accelerator is not usable inside some
+            // Android compatibility containers. Retry the same runtime with pure ptrace
+            // before treating the environment as unsupported.
+            if (source.prootLaunch && readyAt == null && source.startupError == null &&
+                !source.noSeccomp && !prootNoSeccompRetrySpent && !expected && stopGen < runGen &&
+                (CrashClassifier.isProotSeccompFailure(code, tail) ||
+                    CrashClassifier.isProotCwdFailure(code, tail))
+            ) {
+                prootNoSeccompRetrySpent = true
+                prootNoSeccomp = true
+                error = null
+                log("[dsh-app] PRoot seccomp acceleration is unavailable; retrying with PROOT_NO_SECCOMP=1", "system")
+                setPhase(Phase.STARTING)
+                restartNow("with PRoot compatibility mode")
+                return
+            }
+            if (source.prootLaunch && source.noSeccomp && readyAt == null &&
+                CrashClassifier.isProotSeccompFailure(code, tail)
+            ) {
+                // The compatibility retry got the same signature: this container blocks
+                // more than PRoot's seccomp accelerator. Keep the real failure evidence.
+                log("[dsh-app] PRoot still fails with seccomp disabled; this container does not support the local runtime", "system")
+            }
             var f = CrashClassifier.classify(code, readyAt, SystemClock.elapsedRealtime(), System.currentTimeMillis(), tail, runSafe, source.direct)
             val startupError = source.startupError
             // A token deadline must not hide crash evidence already in the tail (#75); a silent
@@ -1305,6 +1345,8 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         private const val K_TAWC_ENGINE = "tawcEngine"
         /** Runtime version tawcroot failed to start DSH with. */
         private const val K_TAWC_FAILED = "tawcEngineFailedRuntime"
+        /** PRoot seccomp acceleration proved unusable here; keep pure ptrace. */
+        private const val K_PROOT_NO_SECCOMP = "prootNoSeccomp"
         private const val MAIN_FAILURE_LOG = "failure-normal.log"
         private const val LATEST_FAILURE_LOG = "failure-latest.log"
 

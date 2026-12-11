@@ -141,6 +141,33 @@ object CrashClassifier {
             "sh: 0: getcwd() failed: Function not implemented" in tail &&
             "/bin/sh: 1: exec: /usr/local/bin/dsh: Bad address" in tail
 
+    /**
+     * Inside some Android compatibility containers (HarmonyOS + DroiTong) PRoot's
+     * seccomp filter reports TRACE but the ptrace event never arrives, so getcwd(2)
+     * returns ENOSYS and the following execve(2) fails with EFAULT. A pure-ptrace
+     * retry avoids that accelerator; the signature is deliberately narrow so a
+     * broken plugin or a missing runtime never triggers it.
+     */
+    fun isProotSeccompFailure(exitCode: Int, tail: List<String>): Boolean =
+        exitCode == 126 &&
+            tail.any { it.contains("getcwd() failed: Function not implemented") } &&
+            tail.any { EXEC_FAILED.matches(it) }
+
+    /**
+     * With the clone3 filter in place Node reaches its own startup code, but PRoot's
+     * seccomp accelerator still answers getcwd(2) with ENOSYS. Node then exits with a
+     * plain cwd error rather than the shell's 126/EFAULT signature, so this is the
+     * second way to decide that pure ptrace is required.
+     */
+    fun isProotCwdFailure(exitCode: Int, tail: List<String>): Boolean =
+        exitCode in setOf(1, 126, 182) &&
+            tail.any {
+                it.contains("getcwd() failed: Function not implemented") ||
+                    it.contains("process.cwd failed") ||
+                    it.contains("uv_cwd") ||
+                    it.contains("ENOSYS: process.cwd")
+            }
+
     fun redact(line: String): String = TOKEN.replace(line) { "${it.groupValues[1]}=•••" }
 
     /**
