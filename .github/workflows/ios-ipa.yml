@@ -27,7 +27,9 @@ concurrency:
 
 jobs:
   ipa:
-    runs-on: macos-26
+    # macos-26 的托管 arm64 runner 长时间无法分配（2026-12-14 连续两次排队 15 分钟被取消），
+    # 退到 macos-15；下面的 Xcode 选择步骤会自动使用镜像里最新的 Xcode（当前 26.3）。
+    runs-on: macos-15
     timeout-minutes: 150
     env:
       FLUTTER_VERSION: 3.47.7
