@@ -137,7 +137,7 @@ class AccountLinks {
 }
 
 class AccountView {
-  const AccountView({required this.status, this.links, this.attempt});
+  const AccountView({required this.status, this.links, this.attempt, this.credentialsChanged = false});
 
   final AccountStatus status;
   final AccountLinks? links;
@@ -145,10 +145,17 @@ class AccountView {
   /// Latest attempt, including its terminal outcome until the next attempt.
   final SignInAttempt? attempt;
 
+  /// A stored credential changed even if the account remains signed in.
+  final bool credentialsChanged;
+
   bool get signedIn => status == AccountStatus.credentialStored;
 
   static AccountView fromJson(Object? json) {
-    final map = _asMap(json);
+    // 0.3 wraps every frame as `{type: 'snapshot'|'credentials-changed', state}`;
+    // older Hosts send the bare view.
+    final envelope = _asMap(json);
+    final wrapped = envelope?['type'] == 'snapshot' || envelope?['type'] == 'credentials-changed';
+    final map = wrapped ? _asMap(envelope!['state']) : envelope;
     if (map == null) throw const DshProtocolException('account view is not an object');
     final status = switch (_asString(map['status'])) {
       'credential-stored' => AccountStatus.credentialStored,
@@ -159,6 +166,7 @@ class AccountView {
       status: status,
       links: AccountLinks.fromJson(map['links']),
       attempt: SignInAttempt.fromJson(map['attempt']),
+      credentialsChanged: wrapped && envelope!['type'] == 'credentials-changed',
     );
   }
 }
@@ -392,7 +400,7 @@ class DshAccountApi implements AccountApi {
 
   @override
   Future<void> initializeDefaultModel() async {
-    await client.rpc.call('session/initializeDefaultModel');
+    await client.initializeDefaultModel();
   }
 }
 

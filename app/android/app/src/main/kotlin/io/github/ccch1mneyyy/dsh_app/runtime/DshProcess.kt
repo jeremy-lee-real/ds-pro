@@ -74,6 +74,15 @@ class DshProcess(
     var tawc: Boolean = false
         private set
 
+    /**
+     * The tawcroot process itself was spawned and then failed to reach DSH
+     * (token/port deadline). Preparation errors before the spawn — overlay,
+     * pid file, port, ProcessBuilder — leave this false so they are never
+     * blamed on tawcroot.
+     */
+    @Volatile var tawcStartFailed: Boolean = false
+        private set
+
     /** This PRoot launch disables its seccomp accelerator and uses pure ptrace. */
     @Volatile var noSeccomp: Boolean = false
         private set
@@ -202,6 +211,9 @@ class DshProcess(
             check(cleanup.complete) { "runtime cleanup incomplete; stop the engine and retry" }
             untangleTawcroot()
         }
+        // Optional chat-preset row, after any tawcroot links became real files;
+        // a failure here is logged and never blocks this launch.
+        RuntimeOverlay.ensureChatPreset(rootfs) { listener.onLog(it, "system") }
         if (direct) {
             val plan = DirectLaunch.prepare(rootfs, manifest.abi, argv, env.toMap())
             builder.command(plan.argv).directory(plan.cwd)
@@ -274,13 +286,16 @@ class DshProcess(
             listener.onExit(this, code, expectedExit)
         }
         // The port deadline starts only after a token. A stuck loader/Node can emit nothing.
+        // tawcroot gets a short budget: an incompatible device must fall back to
+        // PRoot quickly instead of waiting out PRoot's 3-minute bootstrap.
+        val tokenTimeoutMs = if (tawc) TAWC_TOKEN_TIMEOUT_MS else TOKEN_TIMEOUT_MS
         thread(name = "dsh-start-deadline", isDaemon = true) {
-            if (startupSignal.await(TOKEN_TIMEOUT_MS, TimeUnit.MILLISECONDS)) return@thread
+            if (startupSignal.await(tokenTimeoutMs, TimeUnit.MILLISECONDS)) return@thread
             synchronized(this) {
                 // Token detection and stop share this lock; a late deadline cannot retire either.
                 if (process === p && p.isAlive && !readyReported && !stopping) {
                     startupTokenTimedOut = true
-                    failStart("no startup token received within ${TOKEN_TIMEOUT_MS / 1000}s")
+                    failStart("no startup token received within ${tokenTimeoutMs / 1000}s")
                 }
             }
         }
@@ -397,6 +412,9 @@ class DshProcess(
             stop(expected = false)
             return
         }
+        // Only a tawcroot process that was actually spawned can be blamed on
+        // tawcroot; a local preparation error never reaches this point.
+        if (tawc) tawcStartFailed = true
         startupError = message
         listener.onLog("[dsh-app] start failed: $message", "system")
         listener.onStartupFailure(this)
@@ -584,6 +602,9 @@ class DshProcess(
         const val GUEST_ENV = "{GUEST_ENV}"
         // Bootstrap budget (not a device measurement); token-to-port retains its own 90 seconds.
         private const val TOKEN_TIMEOUT_MS = 180_000L
+
+        /** A tawcroot launcher that has not produced a token in 25 s is incompatible here. */
+        private const val TAWC_TOKEN_TIMEOUT_MS = 25_000L
         private val TOKEN_URL = Regex("""https?://[^\s'"]*[?&#]token=[A-Za-z0-9._~%-]+""")
         private val TOKEN_PARAM = Regex("""[?&#]token=([A-Za-z0-9._~%-]+)""")
         private val SECRET_KEY = Regex("(?i)(key|token|secret|password)")

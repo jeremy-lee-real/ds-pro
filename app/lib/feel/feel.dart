@@ -360,7 +360,6 @@ abstract final class Feel {
     await settled(_prefsLoaded);
     // Skipped while it waited: the picture it belongs to is gone.
     if (!identical(pending, _pendingLaunch)) return;
-    haptic(Haptic.launch);
     final ready = prefs.value.launchSound && await settled(_launchReady);
     if (!identical(pending, _pendingLaunch)) return;
     _pendingLaunch = null;

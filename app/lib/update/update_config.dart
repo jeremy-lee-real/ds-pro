@@ -134,6 +134,14 @@ class UpdateMirror {
     if (prefix == null) return url;
     return Uri.parse('$prefix$url');
   }
+
+  /// Rewrites GitHub's REST API URL through an accelerator (`gh-proxy.com` and
+  /// the like pass it on; GitHub itself needs no prefix). A copy of the release
+  /// files does not serve the API: the result is null.
+  Uri? rewriteApi(Uri url) {
+    if (prefix == null || url.host != 'api.github.com') return null;
+    return Uri.parse('$prefix$url');
+  }
 }
 
 /// Public GitHub accelerators, tried in order after our copy and GitHub
@@ -246,6 +254,13 @@ class UpdateSources {
         if (mirror.rewrite(githubLatestAsset(updateManifestName)) case final url?)
           UpdateEndpoint(id: 'manifest:${mirror.id}', kind: EndpointKind.manifest, url: url, mirrorId: mirror.id),
     ];
+    // Accelerators can also relay the REST API, so a release that has no
+    // `update.json` asset is still found when github.com itself is blocked.
+    final apis = [
+      for (final mirror in mirrors)
+        if (mirror.rewriteApi(githubLatestApi) case final url?)
+          UpdateEndpoint(id: 'api:${mirror.id}', kind: EndpointKind.githubApi, url: url, mirrorId: mirror.id),
+    ];
     return [
       if (channel case final channel?)
         UpdateEndpoint(
@@ -259,8 +274,22 @@ class UpdateSources {
       if (useGithubApi)
         UpdateEndpoint(id: 'api', kind: EndpointKind.githubApi, url: githubLatestApi, mirrorId: UpdateMirror.github.id),
       ..._preferFirst(manifests.where((e) => e.isAccelerator).toList(), (e) => e.id == preferred),
+      ..._preferFirst(apis, (e) => e.id == preferred),
     ];
   }
+
+  /// Asks the API and the accelerators (their manifest and their relay of the
+  /// API) when no official manifest answered. All of them describe the same
+  /// release, so they are asked together and the newest answer wins; a tie
+  /// keeps the one that worked last time ([preferred]) first.
+  List<UpdateEndpoint> fallbackEndpoints({String? preferred}) => _preferFirst(
+    [
+      for (final endpoint in metadataEndpoints())
+        if (endpoint.kind == EndpointKind.githubApi || (endpoint.isAccelerator && endpoint.kind == EndpointKind.manifest))
+          endpoint,
+    ],
+    (e) => e.id == preferred,
+  );
 
   /// Where to download [urls] from (the asset's own URL first, then any
   /// fallbacks), expanded through the mirrors with [preferredMirror] first.

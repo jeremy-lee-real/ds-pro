@@ -45,6 +45,15 @@ def check_bundle(flavor):
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if not isinstance(manifest, dict) or manifest.get("abi") != abi:
         raise ValueError(f"{manifest_path}: expected ABI {abi}")
+    pins_path = ROOT / "runtime" / "patches" / "pins.json"
+    pins = json.loads(pins_path.read_text(encoding="utf-8"))
+    expected_patches = pins["targetSets"]["android"]
+    declared_patches = manifest.get("dshPatches")
+    if not isinstance(declared_patches, list) or declared_patches != expected_patches:
+        got = len(declared_patches) if isinstance(declared_patches, list) else "missing"
+        raise ValueError(
+            f"{manifest_path}: dshPatches {got} != pins.json targetSets.android {len(expected_patches)}; "
+            "runtime/out is stale or pins.json changed — rebuild with runtime/build-runtime.sh")
     schema = manifest.get("schema", 1)
     if type(schema) is not int or schema not in (1, 2):
         raise ValueError(f"{manifest_path}: unsupported runtime schema {schema!r}")

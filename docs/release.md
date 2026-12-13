@@ -6,7 +6,7 @@ App 以 APK 分发、不上商店，更新靠 App 自己查 GitHub Releases、�
 
 ## 资产约定
 
-每个版本一个 GitHub Release，仓库 `ccch1mneyyy/dsh-go`，必须公开（私有仓库匿名访问一律 404，App 只会显示「暂时检查不了」）。同一组文件也放在公开下载桶：`https://dl.dshtui.com/download/<版本>/<文件>`，最新版的清单在 `https://dl.dshtui.com/update.json`（见「公开下载桶 dl」）。
+每个版本一个 GitHub Release，仓库 `jeremy-lee-real/ds-pro`，必须公开（私有仓库匿名访问一律 404，App 只会显示「暂时检查不了」）。同一组文件也放在公开下载桶：`https://dl.dshtui.com/download/<版本>/<文件>`，最新版的清单在 `https://dl.dshtui.com/update.json`（见「公开下载桶 dl」）。
 
 正式版统一提供 arm64 安装包。`update.json` 供更新清单回退读取，`SHA256SUMS` 供缺少 GitHub digest 时校验 APK，`*.dshdelta` 是从最近几个旧版升上来的增量补丁（`docs/design/delta-update.md`），都由 App 自己用，不要求用户手动下载。GitHub 自动生成的 Source code 压缩包是源码快照，不是安装包。
 
@@ -15,10 +15,10 @@ App 以 APK 分发、不上商店，更新靠 App 自己查 GitHub Releases、�
 | 版本名 | `app/pubspec.yaml` 的 `version: X.Y.Z[-pre]`，即 versionName；后面的 `+1` 只是占位 | `1.2.0` |
 | 构建号 | Android versionCode，由 `tooling/build-apk.sh` 按构建时间生成，见「构建号」 | `10251234` |
 | tag | `v` + 版本名（不带 `+N`） | `v1.2.0`、`v1.3.0-beta.1` |
-| APK | `dsh-go-<版本名>-<flavor>.apk`，正式版 flavor 固定为 `arm64`；文件名不带 `+N`（GitHub 会改写 `+`） | `dsh-go-1.2.0-arm64.apk` |
-| iOS 安装包 | `dsh-go-<版本名>-ios-unsigned.ipa`：iOS 编译工作流 `ios-unsigned-ipa` 产物里的 `DSH-Go-unsigned.ipa`（必须是发版提交上的那次运行，且「Archive as for TestFlight, and look inside」这一步通过；归档检查失败时 IPA 照样会上传，那份不能用），上传 Release 时改成这个名字；只挂在 GitHub Release，不进 `SHA256SUMS` 和 `update.json` | `dsh-go-1.2.0-ios-unsigned.ipa` |
-| 增量补丁 | `dsh-go-<版本名>-from-<旧版本名>-arm64.dshdelta`，只发不到整包 60 % 的 | `dsh-go-1.2.0-from-1.1.0-arm64.dshdelta` |
-| 校验和 | `SHA256SUMS`，`sha256sum` 的标准输出，APK 和补丁都在里面 | `<hex>  dsh-go-1.2.0-arm64.apk` |
+| APK | `DS-Pro-<版本名>-<flavor>.apk`，正式版 flavor 固定为 `arm64`；文件名不带 `+N`（GitHub 会改写 `+`） | `DS-Pro-1.2.0-arm64.apk` |
+| iOS 安装包 | `DS-Pro-<版本名>-ios-unsigned.ipa`：iOS 编译工作流 `ios-unsigned-ipa` 产物里的 `DSH-Go-unsigned.ipa`（必须是发版提交上的那次运行，且「Archive as for TestFlight, and look inside」这一步通过；归档检查失败时 IPA 照样会上传，那份不能用），上传 Release 时改成这个名字；只挂在 GitHub Release，不进 `SHA256SUMS` 和 `update.json` | `DS-Pro-1.2.0-ios-unsigned.ipa` |
+| 增量补丁 | `DS-Pro-<版本名>-from-<旧版本名>-arm64.dshdelta`，只发不到整包 60 % 的 | `DS-Pro-1.2.0-from-1.1.0-arm64.dshdelta` |
+| 校验和 | `SHA256SUMS`，`sha256sum` 的标准输出，APK 和补丁都在里面 | `<hex>  DS-Pro-1.2.0-arm64.apk` |
 | 清单 | `update.json`（schema 1），镜像和自托管源都读它 | 见下 |
 | 更新说明 | Release 正文（Markdown），App 弹窗里原样渲染 | |
 
@@ -29,17 +29,17 @@ App 以 APK 分发、不上商店，更新靠 App 自己查 GitHub Releases、�
   "schema": 1,
   "version": "1.2.0+10251234",
   "tag": "v1.2.0",
-  "title": "DSH 1.2.0",
+  "title": "DS Pro 1.2.0",
   "publishedAt": "2026-11-01T08:00:00Z",
   "notes": "## 新功能\n…",
-  "page": "https://github.com/ccch1mneyyy/dsh-go/releases/tag/v1.2.0",
+  "page": "https://github.com/jeremy-lee-real/ds-pro/releases/tag/v1.2.0",
   "assets": {
-    "arm64": { "name": "dsh-go-1.2.0-arm64.apk", "size": 180107933, "sha256": "…" }
+    "arm64": { "name": "DS-Pro-1.2.0-arm64.apk", "size": 180107933, "sha256": "…" }
   },
   "patches": {
     "arm64": [
       { "from": "<1.1.0 APK 的 SHA-256>", "fromVersion": "1.1.0+10201200",
-        "name": "dsh-go-1.2.0-from-1.1.0-arm64.dshdelta", "size": 13278848, "sha256": "…" }
+        "name": "DS-Pro-1.2.0-from-1.1.0-arm64.dshdelta", "size": 13278848, "sha256": "…" }
     ]
   }
 }
@@ -88,7 +88,7 @@ versionCode = (年 - 2026) × 10^8 + MMDDhhmm      时钟固定按 UTC+8
 
    脚本顺带传 `DSH_APP_VERSION=<版本名>+<构建号>`（`app/lib/state/app_info.dart`），作为诊断信息和更新状态的编译期默认版本。设置和关于页读取更新状态中的版本；原生版本读取成功且版本名可解析时，更新状态改用系统提供的 `versionName` / `versionCode`，读取失败或版本名无法解析时保留默认值。
 
-   脚本给正式包自动打开求 star 提示（开头一行带 `· star prompt`）：`DSH_STAR_PROMPT=true` 写在 `tooling/star-prompt-on.json` 里，排在 `--` 后面的额外参数前面传给 flutter，所以额外参数里再写 `DSH_STAR_PROMPT`（行内或文件）以额外参数为准。`--beta`、`--side`、`--debug`/`--profile` 的包不加，`--no-star` 可以手动关掉。以前要手动加这个参数，最近的正式包漏了（1.3.0 确认没加，1.1.0、1.2.0 的打包记录里也没有），装这些版本的人一次都没被问过。提示的触发条件见 `docs/design/star-prompt.md`；使用时长从装上这个包算起。
+   脚本给正式包自动打开求 star 提示（开头一行带 `· star prompt`）：`DSH_STAR_PROMPT=true` 写在 `tooling/star-prompt-on.json` 里，排在 `--` 后面的额外参数前面传给 flutter，所以额外参数里再写 `DSH_STAR_PROMPT`（行内或文件）以额外参数为准。`--side`、`--debug`/`--profile` 的包不加，`--no-star` 可以手动关掉。以前要手动加这个参数，最近的正式包漏了（1.3.0 确认没加，1.1.0、1.2.0 的打包记录里也没有），装这些版本的人一次都没被问过。提示的触发条件见 `docs/design/star-prompt.md`；使用时长从装上这个包算起。
 3. **确认签名**：对要发布的 arm64 APK 执行 `apksigner verify -v --min-sdk-version 21 --print-certs`。v1、v2、v3 三种签名都要是 `true`（v1 给仍读 JAR 签名的安装器和安全扫描；不加 `--min-sdk-version` 时 apksigner 按 minSdk 26 不查 v1），证书主题不得含 `CN=Android Debug`，证书 SHA-256 必须与上一版一致。验证失败时不要生成或上传 `dist/`、`update.json`。
 4. **生成资产**（改名、算校验和、写 `update.json`）。默认只收录 arm64；版本名取 pubspec，构建号用 `aapt2` 从 APK 里读。版本名不匹配或构建号还是占位的 `1` 时脚本直接报错：
 
@@ -96,73 +96,13 @@ versionCode = (年 - 2026) × 10^8 + MMDDhhmm      时钟固定按 UTC+8
    python3 tooling/release_assets.py --notes notes.md      # 产物在 dist/
    ```
 
-   顺带为最近 3 个已发布版本各做一个增量补丁（`--delta-from N`，`0` 不做、不联网）：用 `gh` 取各版的 arm64 APK（缓存在 `~/.cache/dshgo-release/apk/`，按该版的 `SHA256SUMS` 核对），只留不到整包 60 % 的，写进 `dist/`、`SHA256SUMS` 和 `update.json` 的 `patches`。换了运行时的版本补丁接近整包，会全部被丢掉，正常。格式、App 端回落规则和实测大小见 `docs/design/delta-update.md`。
+   顺带为最近 3 个已发布版本各做一个增量补丁（`--delta-from N`，`0` 不做、不联网）：用 `gh` 取各版的 arm64 APK（缓存在 `~/.cache/dshgo-release/apk/`，按该版的 `SHA256SUMS` 核对），只留不到整包 60 % 的，写进 `dist/`、`SHA256SUMS` 和 `update.json` 的 `patches`。换了运行时的版本补丁接近整包，会全部被丢掉，正常。旧版本没有 `SHA256SUMS`（如 `v1.3.0`）时跳过该版并警告，不会中断 `update.json` 生成；首次发版可用 `--delta-from 0`。格式、App 端回落规则和实测大小见 `docs/design/delta-update.md`。
 
-   > **不要只跑 `gh release create`。** 它只更新 GitHub；内测通道的 `beta/update.json` 会停在旧版本。带着内测令牌装的旧版本会先问内测通道，于是报「已是最新」（1.0.4 卡住就是这个原因）。公测发版一律走下面这个脚本：它同时写 R2、GitHub（`--github`）并回下载核对。
+   > **不要只跑 `gh release create`。** 它只更新 GitHub，不会写公开下载桶和更新清单。发版一律走下面这个脚本：它同时写 R2、GitHub（`--github`）并回下载核对。
 5. **上传并上线**：`services/share-worker/scripts/publish-release.sh`，`SHA256SUMS` 里的每个文件（APK、补丁）一次传到所有线路（R2、公开下载桶 dl、香港桶、GitHub Release），分别下载回来核对，全部一致才上线。见下面「发版到三条线路」。
-   - 公测起加 `--github`：GitHub Release 由脚本建（标题 `DSH Go <版本>`，正文取 `docs/changelog.md` 对应一节）。`release_assets.py` 最后打印的 `gh release create …` 不用再手动跑。
+   - 公测起加 `--github`：GitHub Release 由脚本建（标题 `DS Pro <版本>`，正文取 `docs/changelog.md` 对应一节）。`release_assets.py` 最后打印的 `gh release create …` 不用再手动跑。
    - 测试版（版本名带 `-`）脚本自动加 `--prerelease`：`releases/latest` 和 `releases/latest/download/…` 都跳过预发布，公开下载桶根目录的 `update.json` 也不换，只有正式版会推给用户。
-6. **内测期间**（`DOWNLOAD_ACCESS=key`）不加 `--github`，见下面「内测通道」。
-7. **验证**：在装着上一版的手机上 设置 → 关于 → 检查更新，走完下载和安装。
-
-## 内测通道（go.dshtui.com/beta）
-
-内测包不公开：人凭**密钥**在 `https://go.dshtui.com/beta` 下载，已装的 App 凭构建时注入的**通道令牌**检查更新、App 内下载。两者分开：群里的密钥可以随时换、随时吊销，已装 App 照常收到更新。服务端是 `services/share-worker`（设计见 `docs/design/share-links.md` §14），凭据只以文件形式存在发版机器上，放在仓库之外：
-
-| 文件（脚本的默认位置，权限 600） | 内容 | 用在 |
-|---|---|---|
-| `~/keys/dshgo-beta-secret` | Worker secret `BETA_SECRET`：密钥哈希的盐、下载链接的签名钥 | `beta-keys.sh` |
-| `~/keys/dshgo-beta-channel.token` | 通道令牌（`dshc_…`） | `build-apk.sh --beta` 才编进内测包（公测包不带）；`publish-release.sh` 实测 |
-| Cloudflare API token | 部署、写 R2 / KV | 各脚本的 `CF_TOKEN_FILE` |
-| `~/keys/dshgo-cloudflare-account-id` | Cloudflare 账号 id（32 位十六进制）。公开仓库的 `wrangler.jsonc` 只有占位符（`tooling/oss-redact.txt`），R2 的地址和部署靠它 | 所有用到账号的脚本（`scripts/cloudflare.sh`）；也可以用 `CF_ACCOUNT_ID` 直接给 |
-| `~/keys/dshgo-cloudflare-kv-quota-id` | KV 命名空间 `dshgo-share-quota` 的 id（32 位十六进制），`wrangler.jsonc` 里同样只有占位符；`provision.sh apply` 发现或新建 KV 时写这个文件 | `provision.sh`、`beta-keys.sh`；也可以用 `CF_KV_QUOTA_ID` 直接给 |
-
-部署和管密钥（`provision.sh`、`beta-keys.sh`）在公开仓库里就能跑：两个 id 只写进 `wrangler.jsonc` 旁边的临时副本（`.wrangler-*.json`，`wrangler --config` 用它，退出即删），跟踪的 `wrangler.jsonc` 不改；读到的是占位符时，什么都不做就报错。`provision.sh` 还会核对：账号是不是 `dshtui.com` 所在的账号、KV id 是不是 `dshgo-share-quota` 的。
-
-**一次性开通**（每台发版机器一次）：
-
-```sh
-cd services/share-worker
-CF_TOKEN_FILE=<token 文件> scripts/beta-keys.sh init                 # 生成 BETA_SECRET 并设为 Worker secret
-CF_TOKEN_FILE=<token 文件> scripts/beta-keys.sh channel-add app-1    # 生成通道令牌并登记
-CF_TOKEN_FILE=<token 文件> scripts/beta-keys.sh add beta-1 --out <文件>   # 给人用的密钥，明文只写进 <文件>
-```
-
-**每次发内测版**：
-
-1. 改版本名（`app/pubspec.yaml`）并同步使用说明（同上「发版步骤」第 1 步，`guide_sync.py --check` 通过），在 `docs/changelog.md` 写好 `## X.Y.Z · 日期`，下面 `### 中文`、`### English` 两节——页面和 App 弹窗的更新说明从这里取，缺一节脚本就停。
-2. 打包：`tooling/build-apk.sh --beta`（arm64）。须有非空的通道令牌文件，缺失时脚本报错。第一行要带 `· beta channel`，说明令牌已编进去；`--debug` / `--profile` 不带通道令牌，不走内测通道。
-3. 确认签名（同上第 3 步），生成资产：`python3 tooling/release_assets.py`，产物在 `dist/`。
-4. 上传并实测：
-
-   ```sh
-   cd services/share-worker
-   CF_TOKEN_FILE=<token 文件> BETA_KEY_FILE=<存着一把有效密钥的文件> scripts/publish-release.sh ../../dist --no-dl
-   ```
-
-   `--no-dl`：公开下载桶谁都能读，内测包不能放上去。
-
-   脚本核对 `dist/` 的大小和 SHA-256，把 `SHA256SUMS` 里的文件和它本身传到 R2 `beta/<版本>/`（配了香港桶也传过去，见下一节），以 App 的身份（通道令牌）整包下载回来比对，全部一致后才传改写过的 `update.json`（下载地址指向 `/beta/<版本>/`，`page` 指向 `/beta`，`notes` 和 `notesByLocale` 来自更新日志，`routes` 记着文件在哪几条线路上），最后换 `beta/update.json`。之后再以人的身份（密钥 → 签名链接）下载一次。`--no-latest` 只传文件不换最新版；同一版本已上传且大小不同会被拒绝，修包要升版本名。
-5. 手机上验证：装着上一版内测包的手机 设置 → 关于 → 检查更新。
-
-**密钥**（`scripts/beta-keys.sh`，都要 `CF_TOKEN_FILE`）：
-
-| 操作 | 命令 |
-|---|---|
-| 新建 | `add <标签> [--expires 2026-12-31] [--out 文件]`，格式 `dsh-` + 8 位（不含 0 1 i l o），不加 `--out` 时打印到终端 |
-| 查看 | `list`：标签、创建、过期、状态，不显示密钥 |
-| 吊销 | `revoke <标签>`；KV 全球生效要一分钟左右，已发出的下载链接最多再用 10 分钟 |
-| 换掉所有密钥 | `init --rotate` 换 `BETA_SECRET`，旧密钥全部失效（通道令牌不受影响），再 `add` 新的 |
-| 通道令牌 | `channel-add <标签>` / `channel-list` / `channel-revoke <标签>`。换令牌：新令牌另存一个文件，`BETA_TOKEN_FILE=<新文件> … channel-add app-2`，之后的包用新令牌（`DSH_BETA_TOKEN_FILE=<新文件> tooling/build-apk.sh --beta`）；等旧包的人都升级了再吊销 `app-1`，否则他们就收不到更新了 |
-
-**回滚**：把上一版的清单重新设为最新，新版文件留着不影响（在 `services/share-worker` 下，环境变量 `CLOUDFLARE_API_TOKEN` 取自 token 文件，`CLOUDFLARE_ACCOUNT_ID` 取自 `~/keys/dshgo-cloudflare-account-id`）。公开下载桶、GitHub 和香港桶见「发版到三条线路」的回滚表。
-
-```sh
-npx wrangler r2 object get dshgo-share/beta/<上一版>/update.json --file prev.json --remote
-npx wrangler r2 object put dshgo-share/beta/update.json --file prev.json --content-type 'application/json; charset=utf-8' --remote
-```
-
-**限制**：令牌编在 APK 里，拿到 APK 的人能取出来，所以它挡的是「没有安装包的人」，不是装过的人；泄露了就按上表换令牌。没有令牌的旧包（包括 0.9.1）不会走内测通道，要用户在页面上手动下载一次带令牌的新包。
+6. **验证**：在装着上一版的手机上 设置 → 关于 → 检查更新，走完下载和安装。
 
 ## 发版到三条线路（公测起）
 
@@ -172,12 +112,12 @@ npx wrangler r2 object put dshgo-share/beta/update.json --file prev.json --conte
 |---|---|---|---|
 | 国内线路 | `<CN_BASE_URL><版本>/<文件>` | 香港对象存储（阿里云 OSS 或腾讯云 COS），公共读 | `request.cf.country` 为 `CN` |
 | 海外线路 | 公开模式 `https://dl.dshtui.com/download/<版本>/<文件>`（清单 `routes` 里没有 `dl` 的旧版本是 `/download/<版本>/<文件>`）；密钥模式是 10 分钟的签名链接 | 公开模式：公开 R2 桶 `dshgo-dl`，字节不经 Worker；旧版本和密钥模式：R2 `beta/<版本>/`，经 Worker | 其他地区 |
-| GitHub | `github.com/ccch1mneyyy/dsh-go/releases/download/v<版本>/<文件>` | GitHub Release | 手动切换 |
+| GitHub | `github.com/jeremy-lee-real/ds-pro/releases/download/v<版本>/<文件>` | GitHub Release | 手动切换 |
 
 - 页面上用分段按钮切换（纯 CSS，不跑脚本）；`?via=cn|global|github` 直接指定线路，`?lang=zh|en` 指定语言（默认跟浏览器）。
 - 一条线路只在**配置了**并且**这一版确实传上去了**时出现：`beta/update.json` 的 `routes` 由发布脚本在下载核对之后写入。`CN_BASE_URL` 为空时国内线路整项隐藏；没有 `routes` 的旧清单只给海外线路。
 - 安装说明（Android 8.0+、允许浏览器安装未知应用）和「社区作品，非 DeepSeek 官方应用」在页面上；微信、QQ 内置浏览器里仍是「在浏览器打开」提示页。
-- App 内更新：带通道令牌的包走 `/beta/update.json` 和 R2，其余走 GitHub 和公共加速镜像；公开下载桶根目录的 `update.json` 也给 App 读（App 侧见 `app/lib/update/`）。香港桶目前只给网页用。
+- App 内更新：走 GitHub 和公共加速镜像；公开下载桶根目录的 `update.json` 也给 App 读（App 侧见 `app/lib/update/`）。香港桶目前只给网页用。
 
 ### 公开下载桶 dl（dl.dshtui.com）
 
@@ -303,9 +243,9 @@ scripts/publish-release.sh ../../dist --github
 
 | 撤回什么 | 做法 |
 |---|---|
-| 页面和带令牌的 App | 上一版的清单设为最新（「内测通道」的回滚两行）。上一版若是旧脚本发的、清单里没有 `routes`，回滚后页面只给海外线路 |
+| 页面和带令牌的 App | 上一版的清单设为最新（R2 的 `beta/update.json` 回滚两行）。上一版若是旧脚本发的、清单里没有 `routes`，回滚后页面只给海外线路 |
 | 公开桶的 `update.json` | `npx wrangler r2 object get dshgo-dl/download/<上一版>/update.json --file prev.json --remote`，再 `npx wrangler r2 object put dshgo-dl/update.json --file prev.json --content-type 'application/json; charset=utf-8' --cache-control 'public, max-age=300' --remote`（环境变量同上）；边缘最多再给 5 分钟旧的。上一版没传过公开桶（回滚的是第一个走 dl 的版本）时没有可回的清单，删掉 `dshgo-dl/update.json` 即可 |
-| GitHub 上的这一版 | `gh release edit v<版本> --repo ccch1mneyyy/dsh-go --draft=true` 撤回成草稿，`releases/latest` 回到上一版；彻底删除用 `gh release delete v<版本> --repo ccch1mneyyy/dsh-go --cleanup-tag` |
+| GitHub 上的这一版 | `gh release edit v<版本> --repo jeremy-lee-real/ds-pro --draft=true` 撤回成草稿，`releases/latest` 回到上一版；彻底删除用 `gh release delete v<版本> --repo jeremy-lee-real/ds-pro --cleanup-tag` |
 | 香港桶 | 不用动：页面跟着清单走，不再指向新版；要删就删 `<版本>/` |
 | 公开下载 | `DOWNLOAD_ACCESS` 改回 `"key"` 再部署 |
 
@@ -454,11 +394,10 @@ App 这边（`app/lib/update/delta.dart`、`app/lib/state/update_state.dart`）�
 
 ## 镜像与回落
 
-源列表集中在 `app/lib/update/update_config.dart`。元数据按下表从上到下问，下载按镜像顺序试。除了内测通道和 GitHub API，**上次成功的源排到最前**，连不上某个源的手机不会每次都先等它超时；GitHub API 哪怕上次成功也排最后。
+源列表集中在 `app/lib/update/update_config.dart`。元数据按下表从上到下问，下载按镜像顺序试。除了 GitHub API，**上次成功的源排到最前**，连不上某个源的手机不会每次都先等它超时；GitHub API 哪怕上次成功也排最后。
 
 | 源 | 用于 | 好处 | 坏处 |
 |---|---|---|---|
-| 内测通道 `go.dshtui.com/beta/update.json`（带通道令牌的包才有，永远排第一，不参与「上次成功排最前」） | 元数据 + APK（同一令牌） | 不公开；国内可达；发版即生效 | 令牌编在包里，可被提取；没令牌的包用不了 |
 | 自有下载站 `dl.dshtui.com`（R2 公共桶，所有包默认都有） | 元数据 `/update.json`（最新公开版，资产带绝对地址）+ APK 和补丁 `/download/<版本>/<文件>`（下载也排第一） | 自己的，完全可控；不占 GitHub 配额；有补丁 | 流量和可达性要自己盯；国内速度看 Cloudflare 线路 |
 | `github.com/…/releases/latest/download/update.json` | 元数据 + APK | 不占 API 配额；和 APK 同一个 CDN | 国内常慢或不通 |
 | 公共加速镜像（默认 `ghfast.top`、`gh-proxy.com`） | 元数据 + APK | 零成本，国内大多能用 | 第三方：随时失效、换域名（几个月一换很常见），有的整段网络一律 403（`ghfast.top` 2026-11 起从我们机器出去全是 403，仍留在列表里，被拒只多一次请求）；能看到下载者 IP；大文件可能限速；理论上能篡改内容（见下） |
@@ -471,7 +410,6 @@ App 这边（`app/lib/update/delta.dart`、`app/lib/state/update_state.dart`）�
 | `DSH_UPDATE_MIRROR=https://…` | 换掉 `dl.dshtui.com`（同样的 `/update.json` + `/download/<版本>/<文件>` 布局）；设成空串就不用自有站，只剩 GitHub 和加速镜像 |
 | `DSH_UPDATE_FEED=https://…/update.json` | 只换要问的清单，下载仍先试自有站；空串 = 不问清单 |
 | `DSH_UPDATE_MIRRORS=a,b` | 换掉公共加速镜像列表（前缀 + 完整 GitHub 地址）；空串 = 不用 |
-| `DSH_BETA_CHANNEL_ORIGIN` | 换内测通道的域名 |
 | `DSH_WORKSHOP_ORIGIN=https://…` | 换创意工坊的部署，默认 `https://go.dshtui.com`；空串 = 这个包不带工坊入口 |
 
 公共镜像要定期确认还活着，失效的直接从列表删。

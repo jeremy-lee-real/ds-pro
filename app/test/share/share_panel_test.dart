@@ -65,7 +65,7 @@ class _Exporter extends ShareExporter {
   Future<String> save(File image) async {
     if (saveError case final error?) throw error;
     saved.add(image);
-    return 'Download/DSH-Go/${image.uri.pathSegments.last}';
+    return 'Download/DS Pro/${image.uri.pathSegments.last}';
   }
 }
 
@@ -88,7 +88,7 @@ class _Out extends ConversationOut {
     if (saveError case final error?) throw error;
     final file = await write(name, content);
     saved.add((file, format));
-    return 'Download/DSH-Go/${file.uri.pathSegments.last}';
+    return 'Download/DS Pro/${file.uri.pathSegments.last}';
   }
 }
 

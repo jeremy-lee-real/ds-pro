@@ -12,9 +12,11 @@
   },
   "files": [
     "lib/index.js",
+    "lib/account-export.js",
     "lib/plugin-config.js",
     "lib/web-promise.js",
     "lib/session-deletion.js",
+    "lib/deepseek-import.js",
     "lib/speech.js",
     "lib/usage.js",
     "lib/config-source.js",

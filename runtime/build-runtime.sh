@@ -465,6 +465,14 @@ PYEOF
     --out "$work/dsh-patches.json" --target-report "$work/dsh-patch-target.json" >&2
   local bridge="$work/dsh-go-bridge"
   install_bridge "$npm_cpu" "$work/bridge-prefix" "$bridge"
+  # The engine loads this file by absolute path at boot, so a static ESM import
+  # must resolve every relative import before the rootfs is packed.
+  local nodebin; nodebin="$(host_npm)"
+  [[ -f "$bridge/lib/usage.js" && -f "$bridge/lib/companion/task-service.js" ]] \
+    || die "bridge is missing usage.js or companion/task-service.js"
+  ( cd "$bridge" && PATH="$nodebin:$PATH" node --input-type=module -e \
+      "import('./lib/index.js').then(m => { if (m.name !== 'dsh-go-bridge') process.exit(1) })" ) \
+    || die "bridge lib/index.js does not import cleanly"
   local bridge_version
   bridge_version="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$bridge/package.json")"
   local pnpm_prefix="$work/pnpm-prefix"
@@ -482,7 +490,7 @@ PYEOF
       # Preserve the reviewed pre-OHOS Android identity; changed Android inputs still invalidate it.
       python3 -I "$HERE/lib/android_recipe.py" --dsh-version "$DSH_VERSION"
     } | sha256sum | cut -c1-12 )"
-  local runtime_version="${RUNTIME_REVISION}-dsh${DSH_VERSION}-node${NODE_VERSION}-ubuntu${UBUNTU_VERSION}-${inputs_sha}"
+  local runtime_version="${RUNTIME_REVISION}-dsh${DSH_VERSION}-node${NODE_VERSION}-ubuntu${UBUNTU_VERSION}-${inputs_sha}-dspro2"
   local runtime_info
   runtime_info="$(printf '{"runtimeVersion":"%s","abi":"%s","dshVersion":"%s","nodeVersion":"%s","pnpmVersion":"%s","ubuntuVersion":"%s","prootVersion":"%s","dshPatches":%s,"dshGoBridge":"%s"}' \
     "$runtime_version" "$abi" "$DSH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" \
@@ -509,6 +517,14 @@ PYEOF
     "$inputs_sha" "$(sha256 "$base")" "$(sha256 "$node")" "$(sha256 "$lockfile")" "$PNPM_INTEGRITY" "$SOURCE_DATE_EPOCH")"
   "${PY[@]}" manifest --abi "$abi" --report "$out/build-report.json" --jnilibs "$work/jnilibs.json" \
     --versions "$versions" --out "$assets/manifest.json" >&2
+  python3 -I - "$assets/manifest.json" "$HERE/patches/pins.json" <<'PYEOF' || die "runtime manifest patch set does not match pins.json"
+import json, sys
+manifest = json.load(open(sys.argv[1]))
+pins = json.load(open(sys.argv[2]))
+if manifest.get("dshPatches") != pins["targetSets"]["android"]:
+    sys.exit("dshPatches %d != targetSets.android %d" % (
+        len(manifest.get("dshPatches") or []), len(pins["targetSets"]["android"])))
+PYEOF
 
   # -- verification: every jniLib and every ELF in the rootfs must match the ABI --
   local f bad=0

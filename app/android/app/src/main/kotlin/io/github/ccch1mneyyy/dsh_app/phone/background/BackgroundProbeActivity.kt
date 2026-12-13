@@ -11,6 +11,7 @@ import android.view.Display
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import io.github.ccch1mneyyy.dsh_app.BuildConfig
 import java.util.UUID
 
 /** No user content or commands. The manifest admits only holders of the system INJECT_EVENTS permission. */
@@ -140,8 +141,9 @@ class BackgroundProbeActivity : Activity() {
 
 /** Private Binder messages, never marshalled into the adb/root byte stream. */
 internal object ProbeActivityContract {
-    const val PACKAGE = "io.github.ccch1mneyyy.dsh_app"
-    const val ACTIVITY = "$PACKAGE.phone.background.BackgroundProbeActivity"
+    val PACKAGE: String = BuildConfig.APPLICATION_ID
+    // The Kotlin namespace did not move with the applicationId: this stays the class name.
+    const val ACTIVITY = "io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundProbeActivity"
     const val RECEIVER = "receiver"
     const val NONCE = "nonce"
     const val DISPLAY = "display"

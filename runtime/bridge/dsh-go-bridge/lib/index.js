@@ -27,6 +27,8 @@ import { createPluginConfig, pluginConfigUnavailable } from "./plugin-config.js"
 import { injectPromiseWithResolvers } from "./web-promise.js";
 import { createSessionDeletion, sessionDeletionUnavailable } from "./session-deletion.js";
 import { createSpeechRoutes } from "./speech.js";
+import { createAccountExport } from "./account-export.js";
+import { createDeepSeekImport } from "./deepseek-import.js";
 import { createUsage } from "./usage.js";
 import { createCompanionRoutes } from "./companion/routes.js";
 import { createCompanionPromptContext, FULL_PRESET } from './companion/prompt-context.js';
@@ -48,7 +50,7 @@ const VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.u
 const CAPABILITIES = [
   "inventory", "occupancy", "native-ui", "native-stream", "native-media", "native-files",
   "plugin-config", "session-deletion", "companion", "companion-prompt-context", "companion-recall", "companion-signals",
-  "speech",
+  "speech", "deepseek-account-export", "deepseek-import-local",
 ];
 const ORIGINAL = Symbol.for("cordis.original");
 const GUARDED = Symbol.for("dsh-go.guarded");
@@ -159,12 +161,14 @@ function send(res, status, body) {
   if (body === undefined) {
     res.writeHead(status, headers);
     res.end();
-    return;
+    return true;
   }
   const text = typeof body === "string" ? `${body}\n` : JSON.stringify(body);
   headers["content-type"] = typeof body === "string" ? "text/plain; charset=utf-8" : "application/json; charset=utf-8";
   res.writeHead(status, headers);
   res.end(text);
+  // A handler that has answered returns true, so a route table stops here.
+  return true;
 }
 
 /** Connection's verdict for one request: undefined (admit), 401, 403, or 503 while it is absent. */
@@ -405,6 +409,9 @@ export function apply(ctx, config) {
     const sessionDeletion = createSessionDeletion(webCtx, { readBody, send });
     const speechRoutes = createSpeechRoutes(webCtx, { send, fetch: options.speech?.fetch, apiKeyEnv: options.speech?.apiKeyEnv });
     webCtx.effect(() => () => speechRoutes.dispose(), "dsh-go-bridge: speech routes");
+    const accountExport = createAccountExport(webCtx, { send, version: VERSION });
+    webCtx.effect(() => () => accountExport.dispose(), "dsh-go-bridge: DeepSeek chat export");
+    const deepSeekImport = createDeepSeekImport(webCtx, { readBody, send });
     const companionRoutes = createCompanionRoutes({ send, store: companionStore, recall: companionRecall, signals: companionSignals, ctx: webCtx, promptContext: companionPrompt });
     webCtx.effect(() => () => companionRoutes.dispose(), 'dsh-go-bridge: companion auxiliary requests');
     webCtx.effect(() => () => nativeRoutes.dispose(), "dsh-go-bridge: native routes");
@@ -433,6 +440,8 @@ export function apply(ctx, config) {
         return send(res, 200, usage.pull(body.toString() === "on"));
       }
       if (await sessionDeletion.handle(req, res, path)) return;
+      if (await deepSeekImport.handle(req, res, path, url)) return;
+      if (await accountExport.handle(req, res, path)) return;
       if (await pluginConfig.handle(req, res, path)) return;
       if (await speechRoutes.handle(req, res, path)) return;
       if (await companionRoutes.handle(req, res, path)) return;

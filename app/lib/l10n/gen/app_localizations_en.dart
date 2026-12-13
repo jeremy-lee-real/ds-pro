@@ -1781,7 +1781,7 @@ class L10nEn extends L10n {
 
   @override
   String get androidShellAuthorizeHint =>
-      'Install and start Shizuku, then press this button to authorize dsh-Go. Opening or refreshing this page never requests permission.';
+      'Install and start Shizuku, then press this button to authorize DS Pro. Opening or refreshing this page never requests permission.';
 
   @override
   String get androidShellStatus => 'Execution status';
@@ -4021,13 +4021,13 @@ class L10nEn extends L10n {
   String get chatRegenerateFailed => 'Couldn’t regenerate';
 
   @override
-  String get chatRegeneratedInNewChat => 'Regenerated in a new chat';
+  String get chatRegeneratedInNewChat => 'Regenerating reply';
 
   @override
-  String get chatOpenedInNewChatReattach => 'Opened in a new chat. Add attachments again.';
+  String get chatOpenedInNewChatReattach => 'Sending saves a new version. Add attachments again.';
 
   @override
-  String get chatOpenedInNewChat => 'Opened in a new chat';
+  String get chatOpenedInNewChat => 'Editing. Send to save a new version.';
 
   @override
   String chatForkQueuedLeft(String message, int left) {
@@ -4522,7 +4522,7 @@ class L10nEn extends L10n {
   String get chatOpenInDefaultApp => 'Open in default app';
 
   @override
-  String get chatDownloadsFolderHint => 'Downloads/DSH-Go folder';
+  String get chatDownloadsFolderHint => 'Downloads/DS Pro folder';
 
   @override
   String chatSavedToDownloadsPath(String path) {
@@ -4830,13 +4830,13 @@ class L10nEn extends L10n {
   String get chatEditAndResend => 'Edit and resend';
 
   @override
-  String get chatRegenerateHint => 'Regenerate in a new chat. The original stays as is.';
+  String get chatRegenerateHint => 'Keep the original reply and switch versions in this chat.';
 
   @override
   String get chatBranchHint => 'Continue in a new chat. The original stays as is.';
 
   @override
-  String get chatEditResendHint => 'Rewrite in a new chat. Reattach images and files; the original stays as is.';
+  String get chatEditResendHint => 'Edit in the composer, then send to add a version. Add attachments again.';
 
   @override
   String get chatSaveToPhotos => 'Save to Photos';
@@ -5144,6 +5144,12 @@ class L10nEn extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get chatPreviousReplyVersion => 'Previous reply version';
+
+  @override
+  String get chatNextReplyVersion => 'Next reply version';
 
   @override
   String get commonCancel => 'Cancel';
@@ -5800,7 +5806,7 @@ class L10nEn extends L10n {
 
   @override
   String get companionMemoryUnsupportedHint =>
-      'It isn\'t available over the DSH Remote relay, or this host\'s dsh-go bridge is older.';
+      'It isn\'t available over the DSH Remote relay, or this host\'s DS Pro bridge is older.';
 
   @override
   String get companionMemoryLoadFailed => 'Couldn\'t load';
@@ -9547,6 +9553,9 @@ class L10nEn extends L10n {
   String get featuresPresetCreator => 'Creator mode';
 
   @override
+  String get featuresPresetChat => 'Chat mode';
+
+  @override
   String get featuresPresetStandardDescription => 'Code, files, and research for most tasks';
 
   @override
@@ -9557,6 +9566,10 @@ class L10nEn extends L10n {
 
   @override
   String get featuresPresetCreatorDescription => 'Have the agent write plugins to customize DSH';
+
+  @override
+  String get featuresPresetChatDescription =>
+      'A chat experience close to DeepSeek\'s website: thinking and web search, without reading files or running commands';
 
   @override
   String featuresHostUnreachable(String name) {
@@ -10499,7 +10512,7 @@ class L10nEn extends L10n {
   String get featuresExportSaveDownloads => 'Save to Downloads';
 
   @override
-  String get featuresExportDownloadsHint => 'Save in Downloads/DSH-Go';
+  String get featuresExportDownloadsHint => 'Save in Downloads/DS Pro';
 
   @override
   String get featuresExportContents => 'All records and attachments from this chat and its subagents';
@@ -12654,7 +12667,7 @@ class L10nEn extends L10n {
   String get marketInstallRefused => 'This engine can\'t install market plugins';
 
   @override
-  String get localEnvChooseUseTitle => 'How will you use dsh-Go?';
+  String get localEnvChooseUseTitle => 'How will you use DS Pro?';
 
   @override
   String get localEnvTavernTitle => 'Chat with characters';
@@ -13540,6 +13553,36 @@ class L10nEn extends L10n {
   String get searchKwRefreshRate => 'refresh rate high refresh 120Hz 90Hz smooth';
 
   @override
+  String get performanceMotionDetails => 'Motion details';
+
+  @override
+  String get performanceMotionDetailsHint => 'Tune progressive blur, shimmer, and text reveal';
+
+  @override
+  String get performanceProgressiveBlur => 'Progressive edge blur';
+
+  @override
+  String get performanceProgressiveBlurHint => 'Soften content fading under top and bottom bars';
+
+  @override
+  String get performanceTextShimmer => 'Thinking text shimmer';
+
+  @override
+  String get performanceTextShimmerHint => 'Subtle sheen across thinking and active status labels';
+
+  @override
+  String get performanceTextScramble => 'Text scramble reveal';
+
+  @override
+  String get performanceTextScrambleHint => 'Decode-style character transition on status and title changes';
+
+  @override
+  String get performanceDynamicToolbar => 'Dynamic toolbar motion';
+
+  @override
+  String get performanceDynamicToolbarHint => 'Spring transitions when toolbars expand and settle';
+
+  @override
   String get petActionSending => 'Sending…';
 
   @override
@@ -13588,7 +13631,7 @@ class L10nEn extends L10n {
   String get phoneDiagnosticsSave => 'Save to Downloads';
 
   @override
-  String get phoneDiagnosticsSaveHint => 'Save in Downloads/DSH-Go';
+  String get phoneDiagnosticsSaveHint => 'Save in Downloads/DS Pro';
 
   @override
   String get phoneDiagnosticsNote =>
@@ -15255,7 +15298,7 @@ class L10nEn extends L10n {
   String get phoneSelfCheckSaving => 'Saving…';
 
   @override
-  String get phoneSelfCheckSaved => 'Report saved to Downloads/DSH-Go.';
+  String get phoneSelfCheckSaved => 'Report saved to Downloads/DS Pro.';
 
   @override
   String get phoneSelfCheckSaveFailed => 'Could not save the report.';
@@ -20380,6 +20423,9 @@ class L10nEn extends L10n {
   String get searchKwBackup => 'backup,restore,export chats,import chats,new phone,archive';
 
   @override
+  String get searchKwImport => 'import,read chat history,DeepSeek chats,website export,zip,account';
+
+  @override
   String get searchKwPetsCustom => 'custom pet,make a pet,draw a pet,pet pack,commission,QQ';
 
   @override
@@ -20678,6 +20724,25 @@ class L10nEn extends L10n {
   String get searchKwQuickPanel => 'swipe,left swipe,shortcuts,gesture,quick panel,quick access';
 
   @override
+  String get searchKwMotionDetails => 'motion details,progressive blur,shimmer,scramble,toolbar';
+
+  @override
+  String get searchKwWorkspaceShare => 'workspace sharing,SAF,DocumentsProvider,folder,MT Manager,external access';
+
+  @override
+  String get searchKwRootMaintenance => 'rootfs,maintenance mode,repair,libc,SAF,lock startup,chroot';
+
+  @override
+  String get searchKwOpenDocumentsUi => 'file manager,mount,SAF,Material Files,MT Manager,DocumentsUI';
+
+  @override
+  String get searchNeedsSlimShown => 'Put away in Simple mode';
+
+  @override
+  String get searchKwSlimMode =>
+      'simple,simplify,hide,declutter,too many features,bloat,companion,room,tavern,pet,whale island,community,forum';
+
+  @override
   String get selfUpdateTransport => 'Installation route';
 
   @override
@@ -20877,6 +20942,144 @@ class L10nEn extends L10n {
   @override
   String get backupDeleteConfirm =>
       'Delete this local backup and its restore records? Conversations on hosts will not be deleted.';
+
+  @override
+  String get importEntryTitle => 'Import';
+
+  @override
+  String get importDeepSeekTitle => 'Import DeepSeek chats';
+
+  @override
+  String get importDeepSeekPageSubtitle =>
+      'Bring your chat.deepseek.com history into DS Pro: keep it as local chats, or continue it in the Tavern.';
+
+  @override
+  String get importDeepSeekModeSection => 'How to import';
+
+  @override
+  String get importDeepSeekLocalSection => 'Import to local chats';
+
+  @override
+  String get importDeepSeekLocalSectionFooter =>
+      'Restores the current branch, reasoning, web searches and attachments as ordinary chats.';
+
+  @override
+  String get importDeepSeekLocalAccountHint => 'Export from the current account straight into local chats';
+
+  @override
+  String get importDeepSeekLocalFileHint => 'Choose the ZIP from DeepSeek’s “Export all chats”';
+
+  @override
+  String get importDeepSeekLocalWorkspace => 'Import to';
+
+  @override
+  String get importDeepSeekLocalWorkspaceHint => 'New chats appear in this workspace';
+
+  @override
+  String get importDeepSeekLocalNoWorkspace => 'No workspace yet';
+
+  @override
+  String get importDeepSeekLocalCreateWorkspace => 'Create the default workspace';
+
+  @override
+  String get importDeepSeekLocalCreateWorkspaceFailed => 'The workspace could not be created.';
+
+  @override
+  String get importDeepSeekLocalWorkspaceLoading => 'Reading workspaces…';
+
+  @override
+  String get importDeepSeekLocalSheetTitle => 'Choose local chats to import';
+
+  @override
+  String importDeepSeekLocalFound(int count) {
+    return 'This ZIP holds $count conversations';
+  }
+
+  @override
+  String get importDeepSeekLocalImported => 'Imported';
+
+  @override
+  String importDeepSeekLocalTake(int count) {
+    return 'Import ($count)';
+  }
+
+  @override
+  String importDeepSeekLocalTaking(int done, int total) {
+    return 'Importing $done/$total';
+  }
+
+  @override
+  String importDeepSeekLocalDone(int imported, int failed) {
+    return 'Imported $imported, skipped $failed.';
+  }
+
+  @override
+  String get importDeepSeekLocalAllFailed => 'None of these could be imported. Anything already written stays.';
+
+  @override
+  String importDeepSeekLocalImagesDropped(int count) {
+    return '$count image(s) in the imported conversations could not be taken in.';
+  }
+
+  @override
+  String get importDeepSeekLocalDuplicate => 'Some selected conversations are already here. Import another copy?';
+
+  @override
+  String get importDeepSeekLocalDuplicateAction => 'Import again';
+
+  @override
+  String get importDeepSeekLocalNoConversations => 'This ZIP has no importable conversation.';
+
+  @override
+  String get importDeepSeekLocalEngineOffline => 'The local engine is not connected yet. Try again.';
+
+  @override
+  String get importDeepSeekLocalTavernSection => 'Import to the Tavern';
+
+  @override
+  String get importDeepSeekLocalTavernFooter =>
+      'Restores role-play chats in the Tavern; their groups and model settings stay separate from local chats.';
+
+  @override
+  String get importDeepSeekAccountSection => 'Official account import';
+
+  @override
+  String get importDeepSeekAccountHint => 'Ask DeepSeek to prepare the export, download it, then import it';
+
+  @override
+  String get importDeepSeekSignIn => 'Sign in to DeepSeek';
+
+  @override
+  String get importDeepSeekSignInHint => 'Signing in enables the automatic export; a manual ZIP still works';
+
+  @override
+  String get importDeepSeekAccountFooter =>
+      'Your credential stays inside the on-device engine; the app only gets a one-time download link.';
+
+  @override
+  String get importDeepSeekFileSection => 'ZIP import';
+
+  @override
+  String get importDeepSeekFileHint => 'Choose the ZIP from DeepSeek’s “Export all chats”';
+
+  @override
+  String get importDeepSeekExporting => 'Asking DeepSeek to prepare the export…';
+
+  @override
+  String importDeepSeekDownloading(String received, String total) {
+    return 'Downloading the export: $received$total';
+  }
+
+  @override
+  String get importDeepSeekFailed => 'The import did not finish. Try again in a moment.';
+
+  @override
+  String get importDeepSeekLocalTooLarge =>
+      'This ZIP is above the upload size the engine allows. Export a smaller archive or split it on DeepSeek’s site.';
+
+  @override
+  String get importDeepSeekLocalInterrupted =>
+      'The import was interrupted. Conversations it already wrote stay; you can import again.';
 
   @override
   String get shellDeletePermanently => 'Delete permanently';
@@ -22887,7 +23090,7 @@ class L10nEn extends L10n {
   String get stateChatEarlierHistoryFailed => 'Couldn’t load earlier history';
 
   @override
-  String get stateChatNoEarlierHistory => 'There’s no history before this message. Start a new chat.';
+  String get stateChatNoEarlierHistory => 'This action needs earlier chat history, but none is available.';
 
   @override
   String get stateCommandNewDescription => 'Start a new chat';
@@ -28465,7 +28668,7 @@ class L10nEn extends L10n {
 
   @override
   String get updateExportApkMessage =>
-      'Copies the package downloaded and verified now into Downloads/DSH-Go, so you can sign it yourself (MT Manager and the like) and install that.\n\nA package you signed has a different signature from ours: in-app updates then always report a signature mismatch, and every later version has to be signed and installed by hand.\n\nIf the system simply blocks the install (Xiaomi and other vendors), try Shizuku or on-device ADB under Installation route first; that needs no signing.';
+      'Copies the package downloaded and verified now into Downloads/DS Pro, so you can sign it yourself (MT Manager and the like) and install that.\n\nA package you signed has a different signature from ours: in-app updates then always report a signature mismatch, and every later version has to be signed and installed by hand.\n\nIf the system simply blocks the install (Xiaomi and other vendors), try Shizuku or on-device ADB under Installation route first; that needs no signing.';
 
   @override
   String updateExportApkDone(String path) {
@@ -28514,7 +28717,7 @@ class L10nEn extends L10n {
 
   @override
   String get usageStatsFooter =>
-      'This switch controls dsh-go’s own statistics: feature counts (tavern messages, companion room visits and voice calls included), the token counts model replies report, versions, phone maker and model, and system version. It includes no chats, character cards, files or accounts, and does not control Google ML Kit SDK statistics.';
+      'This switch controls DS Pro’s own statistics: feature counts (tavern messages, companion room visits and voice calls included), the token counts model replies report, versions, phone maker and model, and system version. It includes no chats, character cards, files or accounts, and does not control Google ML Kit SDK statistics.';
 
   @override
   String get usageNoticeBody => 'No chats or personal info.\nTurn off anytime.';
@@ -28536,7 +28739,7 @@ class L10nEn extends L10n {
 
   @override
   String get usageStatsAndroidFooter =>
-      'This switch controls dsh-go’s own statistics: feature counts (tavern messages, companion room visits and voice calls included), the token counts model replies report, versions, phone maker and model, and system version. It includes no chats, character cards, files or accounts, and does not control Google ML Kit SDK statistics. Android also summarizes foreground days, the first day of collection, startup and remote connection results and timing bands, model usage, plugin actions, setup, and abnormal exits confirmed by the operating system. Turning it off clears unsent data.';
+      'This switch controls DS Pro’s own statistics: feature counts (tavern messages, companion room visits and voice calls included), the token counts model replies report, versions, phone maker and model, and system version. It includes no chats, character cards, files or accounts, and does not control Google ML Kit SDK statistics. Android also summarizes foreground days, the first day of collection, startup and remote connection results and timing bands, model usage, plugin actions, setup, and abnormal exits confirmed by the operating system. Turning it off clears unsent data.';
 
   @override
   String viewArtifactSaved(String value) {
@@ -30079,6 +30282,51 @@ class L10nEn extends L10n {
   String get viewUiDialectNote => 'Shown in DSH Web';
 
   @override
+  String get viewShowSource => 'View source';
+
+  @override
+  String get viewShowRendered => 'View rendered';
+
+  @override
+  String get viewPageClosed => 'Page closed';
+
+  @override
+  String get viewPreviewBackdrop => 'Change background';
+
+  @override
+  String get viewAudioUnsupported => 'Can’t play this audio directly on this device';
+
+  @override
+  String viewZipSummary(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count files', one: '1 file');
+    return '$_temp0 · $size unpacked';
+  }
+
+  @override
+  String get viewZipFilter => 'Filter files';
+
+  @override
+  String get viewZipNoMatch => 'No matching files';
+
+  @override
+  String get viewZipEmpty => 'This archive is empty';
+
+  @override
+  String get viewZipUnreadable => 'Couldn’t read what’s in this archive';
+
+  @override
+  String get viewZipEncrypted => 'Encrypted';
+
+  @override
+  String get viewAudioBack => 'Back 15 seconds';
+
+  @override
+  String get viewAudioForward => 'Forward 15 seconds';
+
+  @override
+  String get viewPlaybackSpeed => 'Playback speed';
+
+  @override
   String get voiceSettingsTitle => 'Voice';
 
   @override
@@ -30490,6 +30738,15 @@ class L10nEn extends L10n {
 
   @override
   String get wallpaperUnsupportedMedia => 'Use a PNG, JPEG, WebP, GIF or MP4';
+
+  @override
+  String get wallpaperPreviewPaused => 'Preview · Motion paused';
+
+  @override
+  String get wallpaperPreviewReducedMotion => 'Preview · First frame (reduced motion)';
+
+  @override
+  String get wallpaperPreviewLightweight => 'Preview · First frame (Lightweight mode)';
 
   @override
   String get webTitle => 'DSH Web';

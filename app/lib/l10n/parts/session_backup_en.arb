@@ -26,5 +26,96 @@
   "backupOnPhone": "Backups on this phone",
   "backupEmpty": "No backups yet. Backups stay on this phone and are lost when the app is uninstalled.",
   "backupRestore": "Restore to current workspace",
-  "backupDeleteConfirm": "Delete this local backup and its restore records? Conversations on hosts will not be deleted."
+  "backupDeleteConfirm": "Delete this local backup and its restore records? Conversations on hosts will not be deleted.",
+  "importEntryTitle": "Import",
+  "importDeepSeekTitle": "Import DeepSeek chats",
+  "importDeepSeekPageSubtitle": "Bring your chat.deepseek.com history into DS Pro: keep it as local chats, or continue it in the Tavern.",
+  "importDeepSeekModeSection": "How to import",
+  "importDeepSeekLocalSection": "Import to local chats",
+  "importDeepSeekLocalSectionFooter": "Restores the current branch, reasoning, web searches and attachments as ordinary chats.",
+  "importDeepSeekLocalAccountHint": "Export from the current account straight into local chats",
+  "importDeepSeekLocalFileHint": "Choose the ZIP from DeepSeek’s “Export all chats”",
+  "importDeepSeekLocalWorkspace": "Import to",
+  "importDeepSeekLocalWorkspaceHint": "New chats appear in this workspace",
+  "importDeepSeekLocalNoWorkspace": "No workspace yet",
+  "importDeepSeekLocalCreateWorkspace": "Create the default workspace",
+  "importDeepSeekLocalCreateWorkspaceFailed": "The workspace could not be created.",
+  "importDeepSeekLocalWorkspaceLoading": "Reading workspaces…",
+  "importDeepSeekLocalSheetTitle": "Choose local chats to import",
+  "importDeepSeekLocalFound": "This ZIP holds {count} conversations",
+  "@importDeepSeekLocalFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeepSeekLocalImported": "Imported",
+  "importDeepSeekLocalTake": "Import ({count})",
+  "@importDeepSeekLocalTake": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeepSeekLocalTaking": "Importing {done}/{total}",
+  "@importDeepSeekLocalTaking": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeepSeekLocalDone": "Imported {imported}, skipped {failed}.",
+  "@importDeepSeekLocalDone": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeepSeekLocalAllFailed": "None of these could be imported. Anything already written stays.",
+  "importDeepSeekLocalImagesDropped": "{count} image(s) in the imported conversations could not be taken in.",
+  "@importDeepSeekLocalImagesDropped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeepSeekLocalDuplicate": "Some selected conversations are already here. Import another copy?",
+  "importDeepSeekLocalDuplicateAction": "Import again",
+  "importDeepSeekLocalNoConversations": "This ZIP has no importable conversation.",
+  "importDeepSeekLocalEngineOffline": "The local engine is not connected yet. Try again.",
+  "importDeepSeekLocalTavernSection": "Import to the Tavern",
+  "importDeepSeekLocalTavernFooter": "Restores role-play chats in the Tavern; their groups and model settings stay separate from local chats.",
+  "importDeepSeekAccountSection": "Official account import",
+  "importDeepSeekAccountHint": "Ask DeepSeek to prepare the export, download it, then import it",
+  "importDeepSeekSignIn": "Sign in to DeepSeek",
+  "importDeepSeekSignInHint": "Signing in enables the automatic export; a manual ZIP still works",
+  "importDeepSeekAccountFooter": "Your credential stays inside the on-device engine; the app only gets a one-time download link.",
+  "importDeepSeekFileSection": "ZIP import",
+  "importDeepSeekFileHint": "Choose the ZIP from DeepSeek’s “Export all chats”",
+  "importDeepSeekExporting": "Asking DeepSeek to prepare the export…",
+  "importDeepSeekDownloading": "Downloading the export: {received}{total}",
+  "@importDeepSeekDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "importDeepSeekFailed": "The import did not finish. Try again in a moment.",
+  "importDeepSeekLocalTooLarge": "This ZIP is above the upload size the engine allows. Export a smaller archive or split it on DeepSeek’s site.",
+  "importDeepSeekLocalInterrupted": "The import was interrupted. Conversations it already wrote stay; you can import again."
 }

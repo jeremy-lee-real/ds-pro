@@ -265,10 +265,10 @@ void main() {
 
     test('save hands the ZIP to Downloads and says where', () async {
       final where = await exporter.saveToDownloads(onStep: steps.add);
-      expect(where, 'Download/DSH-Go/dsh-go-diagnostics-20261024-153012.zip');
+      expect(where, 'Download/DS Pro/dsh-go-diagnostics-20261024-153012.zip');
       expect(files.saved.single.name, 'dsh-go-diagnostics-20261024-153012.zip');
       expect(files.saved.single.mime, 'application/zip');
-      expect(diagnosticsSavedText(where), '已存到 下载/DSH-Go/dsh-go-diagnostics-20261024-153012.zip');
+      expect(diagnosticsSavedText(where), '已存到 下载/DS Pro/dsh-go-diagnostics-20261024-153012.zip');
       expect(steps.last, DiagnosticsStep.saving);
     });
 
@@ -300,7 +300,7 @@ void main() {
         } finally {
           held.release.complete();
         }
-        expect(await outcome, 'Download/DSH-Go/dsh-go-diagnostics-20261024-153012.zip');
+        expect(await outcome, 'Download/DS Pro/dsh-go-diagnostics-20261024-153012.zip');
         expect(_unzip(held.bytes!)['engine.log']!.trim(), 'first export');
       });
     }
@@ -308,7 +308,7 @@ void main() {
     test('save removes only its operation directory after native completion', () async {
       final built = await exporter.build();
       final where = await exporter.saveToDownloads(onStep: steps.add);
-      expect(where, 'Download/DSH-Go/dsh-go-diagnostics-20261024-153012.zip');
+      expect(where, 'Download/DS Pro/dsh-go-diagnostics-20261024-153012.zip');
       final source = File(files.saved.single.path);
       expect(source.existsSync(), isFalse);
       expect(source.parent.existsSync(), isFalse);
@@ -366,7 +366,7 @@ class _Files extends FilesChannel {
   Future<String> saveToDownloads(String hostPath, {required String name, required String mime}) async {
     expect(File(hostPath).existsSync(), isTrue);
     saved.add((path: hostPath, name: name, mime: mime));
-    return 'Download/DSH-Go/$name';
+    return 'Download/DS Pro/$name';
   }
 }
 
@@ -381,7 +381,7 @@ class _HeldFiles extends FilesChannel {
     entered.complete(hostPath);
     await release.future;
     bytes = await File(hostPath).readAsBytes();
-    return 'Download/DSH-Go/$name';
+    return 'Download/DS Pro/$name';
   }
 }
 

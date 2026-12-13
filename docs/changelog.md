@@ -2,6 +2,48 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.5.0 · 2026-12-14
+
+### 中文
+
+- **内置引擎升级到 DSH 0.3.0-rc.1。** Android 运行时的 rootfs 直接采用上游 dsh-Go 1.9.0 的预构建产物（DSH 0.3.0-rc.1、Node.js 24.22.3、Termux proot 5.1.107.105、Ubuntu 24.04.5），保留 DS Pro 的默认「聊天模式」预设；引擎页会显示 `0.3.0-rc.1`。老用户升级时只替换 App 管理的引擎部分，对话、工作区和 apt 装的东西都不动。
+- **轻点消息看时间。** 点任意一条消息，下面展开它的发送时间；回复同时显示当时用的模型名。再点收起，点另一条就换到那条；双击选词、长按选字、点链接和代码按钮都不受影响。
+- **DeepSeek 导入改用 0.3 官方的导入器。** 可以直接从登录的 DeepSeek 账号导入，也可以选官网「导出所有历史对话」的 ZIP；目标默认就是当前工作区，不再先让人选。导入的多条对话打开就是完整历史，不需要再发一条消息才出现；账号导入由主机一次完成（导出 → 下载 → 写入），App 不再自己存一份 ZIP 再删掉，重新进入时复用主机已有的导出（`reusedExportAt`）。酒馆的导入仍走 ZIP。
+- **说明。** 本次运行时的 rootfs 来自上游 1.9.0 预构建包，仓库里的 `runtime/patches/pins.json` 已对齐 0.3 的补丁清单，但 `runtime/build-runtime.sh` 仍指向 0.2.2 的重建链，后续单独跟进；这一版没有在真机上完整验证，升级后请留意引擎启动和 DeepSeek 导入。
+
+### English
+
+- **The bundled engine is now DSH 0.3.0-rc.1.** The Android runtime's rootfs is taken straight from the upstream dsh-Go 1.9.0 release build (DSH 0.3.0-rc.1, Node.js 24.22.3, Termux proot 5.1.107.105, Ubuntu 24.04.5), keeping DS Pro's default Chat preset; the engine page shows `0.3.0-rc.1`. Updating replaces only the app-managed engine parts: chats, workspaces and anything installed with apt stay.
+- **Tap a message for its time.** Tapping any message opens a line under it with when it was sent; a reply also names the model that answered. Tap again to fold it, tap another message to move it; double-tap word selection, long-press selection, links and code buttons still work.
+- **DeepSeek import now uses the official 0.3 importer.** Import straight from the signed-in DeepSeek account or pick the ZIP from DeepSeek's "Export all chats"; the destination is the current workspace by default with no picker in the way. Imported conversations open with their full history — no need to send one more message — and the account import runs on the Host in one go (export → download → write), so the app no longer keeps and deletes a ZIP copy and reuses the Host's existing export (`reusedExportAt`) when you come back. The Tavern import still takes a ZIP.
+- **Note.** This runtime's rootfs comes from the upstream 1.9.0 prebuilt package; `runtime/patches/pins.json` now matches the 0.3 patch list, but `runtime/build-runtime.sh` still targets the 0.2.2 rebuild chain and will be updated separately. This version has not been fully verified on a real device; watch engine startup and DeepSeek import after upgrading.
+
+## 1.4.0 · 2026-12-12
+
+### 中文
+
+- **声音与触感补上原生层。** 之前只移植了 Dart 调用，安卓和 iOS 的原生 `FeelPlugin`/`FeelChannel` 没有进包，所有界面音效不响、震动退化成单次默认反馈。这一版补齐原生实现、注册和 `VIBRATE` 权限，发送、回复完成、确认、提问、出错、开关、长按、删除重新有各自的节奏和提示音。
+- **内联读图与富文件预览。** 工具读图直接在对话流里显示，折叠工具组和回合摘要右侧有微缩图条；文件预览支持网页与 SVG 渲染、音视频播放和 ZIP 目录浏览。
+- **消息原地切换版本。** 重新生成或编辑重发后，可以在原消息位置切换多个版本，不再只能新开分支；抽屉里的版本会话也合并成一条。
+- **主题工作室升级。** 新增背景渐变模式、交叉/波浪纹理、浮起表面、渐变用户气泡、玻璃助手卡、渐隐分割线和气泡最大宽度；编辑器加入撤销、模板、随机配色与和谐调色。
+- **动效细节与渐进模糊。** 设置 → 性能 → 动效细节里可分别开关思考文字扫光、文字乱序出场和弹出工具栏动效；聊天顶栏使用 Impeller 连续着色器做渐进模糊，滚动时不再出现模糊硬分界。
+- **三处小尾巴。** 回合脚注补上 `tokens/秒`；回到前台会重新检查更新；桌宠自定义大小和位置冷启动不再丢失。
+- **聊天模式。** 新对话的 Agent 预设里新增「聊天模式」，接近 DeepSeek 官网体验：会思考和联网搜索，不读写文件、不运行命令。
+- **DeepSeek 对话导入。** 设置 → 通用 → 本地备份与恢复里新增导入页：登录 DeepSeek 账号后可以直接请求官方导出并下载，也可以选官网「导出所有历史对话」的 ZIP；两种方式都会接回酒馆继续聊。账号凭证只留在本机引擎里，App 只拿到一次性下载链接；官方 DSH 0.3 的会话直写引擎接口当前 0.2.2 运行时还没有，因此导入目标是酒馆而不是主对话。
+- **验证。** Flutter `analyze lib` 无问题；内联读图、主题工作室、消息版本状态与分叉提示的自动化测试通过；arm64 release APK 已用正式发布证书签名（v1/v2/v3）。未在真机上逐项验证声音、震动手感和引擎启动。
+
+### English
+
+- **Sound and haptics now have their native layer.** Only the Dart calls had been ported; the Android `FeelPlugin` and iOS `FeelChannel` were missing, so UI sounds were silent and vibration fell back to a single default tap. This version adds the native implementations, registrations, and the `VIBRATE` permission.
+- **Inline image reads and rich file previews.** Tool image reads preview inline in the chat, with thumbnail strips on collapsed tool groups and turn summaries; previews render web pages and SVG, play audio and video, and browse ZIP contents.
+- **Switch message versions in place.** Regenerated or edited-and-resent replies can switch versions at the same message instead of forking the thread; version sessions also collapse to one row in the drawer.
+- **Expanded Theme Studio.** Backdrop gradients, cross/wave patterns, elevated surfaces, gradient user bubbles, glass assistant cards, fade dividers and bubble width, plus undo, templates, randomizer and harmonize tools.
+- **Motion details and progressive blur.** Settings → Performance → Motion details toggles thinking-text shimmer, text scramble and expanding toolbar motion separately; the chat header uses an Impeller continuous shader for progressive blur without a hard scroll seam.
+- **Three small fixes.** The turn footnote shows `tokens/s`; coming back to the foreground rechecks updates; pet size and position survive a cold start.
+- **Chat mode.** A new Agent preset close to DeepSeek's website: thinking and web search, without reading files or running commands.
+- **DeepSeek chat import.** Settings → General → Local backup now has an import page: after signing in to DeepSeek it can request the official export and download it, or take a `deepseek_data-*.zip` exported from chat.deepseek.com; either way the chats continue in the Tavern. The credential stays inside the on-device engine and the app only receives a one-time download link. Writing imported conversations straight into DSH sessions needs the official 0.3 host interface, which the bundled 0.2.2 runtime does not have yet, so the destination is the Tavern.
+- **Testing.** `flutter analyze lib` is clean; automated tests for inline image reads, Theme Studio, reply-version state and fork receipts pass; the arm64 release APK is signed with the release certificate (v1/v2/v3). Sound, haptic feel and engine startup have not each been checked on a real device.
+
 ## 1.3.0 · 2026-11-21
 
 ### 中文

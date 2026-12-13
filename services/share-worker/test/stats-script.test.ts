@@ -165,8 +165,8 @@ describe('github-downloads.sh', () => {
     expect(text).toContain('v0.9.0 2026-10-25 dsh-go-0.9.0-arm64.apk 300');
     expect(text).not.toContain('v0.9.9');
     expect(text).toContain('APKs in all 1546');
-    expect(readFileSync(log, 'utf8')).toBe('gh api --paginate repos/ccch1mneyyy/dsh-go/releases?per_page=100\n');
+    expect(readFileSync(log, 'utf8')).toBe('gh api --paginate repos/jeremy-lee-real/ds-pro/releases?per_page=100\n');
     const dry = await sh('github-downloads.sh', ['--dry-run'], { PATH: `${fakes}:${process.env.PATH}`, FAKE_LOG: log });
-    expect(dry.out).toContain('dry run: gh api --paginate repos/ccch1mneyyy/dsh-go/releases?per_page=100');
+    expect(dry.out).toContain('dry run: gh api --paginate repos/jeremy-lee-real/ds-pro/releases?per_page=100');
   });
 });

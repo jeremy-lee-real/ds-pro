@@ -16,7 +16,7 @@ let answer: () => Response | Promise<Response>;
 beforeEach(() => {
   cache = new FakeCache();
   (globalThis as { caches?: unknown }).caches = { default: cache };
-  answer = () => Response.json({ full_name: 'ccch1mneyyy/dsh-go', stargazers_count: 1234 });
+  answer = () => Response.json({ full_name: 'jeremy-lee-real/ds-pro', stargazers_count: 1234 });
   github = vi.fn(async () => answer());
   vi.stubGlobal('fetch', github);
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -117,7 +117,7 @@ describe('GET /api/github/stars', () => {
     expect(res.headers.has('Access-Control-Allow-Origin')).toBe(false);
     expect(github).toHaveBeenCalledTimes(1);
     const [url, init] = github.mock.calls[0]! as [string, RequestInit];
-    expect(url).toBe('https://api.github.com/repos/ccch1mneyyy/dsh-go');
+    expect(url).toBe('https://api.github.com/repos/jeremy-lee-real/ds-pro');
     const headers = new Headers(init.headers);
     expect(headers.get('User-Agent')).toMatch(/^dshgo-share/);
     expect(headers.get('Accept')).toBe('application/vnd.github+json');

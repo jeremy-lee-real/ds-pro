@@ -65,6 +65,15 @@ class CrashClassifierTest {
         assertFalse(matches(126, listOf(cwd, exec, "No space left on device")))
     }
 
+    @Test fun tawcRuntimeCrashIsClassifiedAndDoesNotCountAsAPluginFailure() {
+        val tail = listOf("Segmentation fault")
+        assertTrue(CrashClassifier.isTawcRuntimeFailure(139, 1L, tail))
+        assertFalse(CrashClassifier.isTawcRuntimeFailure(139, null, tail))
+        val failure = CrashClassifier.classify(139, 1L, 1_000L, 123L, tail, false, tawcRoot = true)
+        assertEquals(FailureKind.TAWC_INCOMPATIBLE, failure.kind)
+        assertFalse(failure.kind.counts)
+    }
+
     @Test fun seccompAndCwdFailuresTriggerThePurePtraceRetry() {
         val cwd = "sh: 0: getcwd() failed: Function not implemented"
         val exec = "/bin/sh: 1: exec: /usr/local/bin/dsh: Bad address"

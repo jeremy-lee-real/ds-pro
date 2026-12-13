@@ -119,7 +119,7 @@ class _Files extends FilesChannel {
   @override
   Future<String> saveToDownloads(String hostPath, {required String name, required String mime}) async {
     saved.add((name: name, mime: mime, bytes: await File(hostPath).readAsBytes()));
-    return 'Download/DSH-Go/$name';
+    return 'Download/DS Pro/$name';
   }
 }
 
@@ -345,7 +345,7 @@ void main() {
     expect(fixture.native.logReads, 1);
     expect(fixture.bridge.logReads, 0);
     expect(find.byType(BottomSheet), findsNothing);
-    expect(find.text('已存到 下载/DSH-Go/${saved.name}'), findsOneWidget);
+    expect(find.text('已存到 下载/DS Pro/${saved.name}'), findsOneWidget);
     expect(fixture.cache.listSync(recursive: true).whereType<File>(), isEmpty);
     expect(find.byType(RuntimeSetupPage), findsOneWidget);
     fixture.expectNoExportSideEffects();

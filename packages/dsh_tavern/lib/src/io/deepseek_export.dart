@@ -12,6 +12,7 @@
 // one entry at a time: callers run it off the main isolate.
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:archive/archive_io.dart';
 
@@ -19,6 +20,55 @@ final _sessionEntry = RegExp(r'^chat_sessions/([^/]+)\.json$');
 
 /// The largest conversation file read. One above it is left out of the list.
 const deepSeekSessionMaxBytes = 128 * 1024 * 1024;
+
+/// The largest image taken out of an export for a local import.
+const deepSeekImageMaxBytes = 8 * 1024 * 1024;
+
+/// The Host's whole import request limit, and the room its JSON envelope needs.
+/// A conversation plus its images above the rest is refused before sending.
+const deepSeekImportMaxBodyBytes = 64 * 1024 * 1024;
+const deepSeekImportBodyReserveBytes = 4 * 1024 * 1024;
+
+/// The image bytes one imported conversation carries, by export path.
+class DeepSeekBundleImage {
+  const DeepSeekBundleImage({required this.path, required this.name, required this.mediaType, required this.data});
+
+  /// The archive entry name the export's `FILE.export_path` names.
+  final String path;
+
+  /// The leaf name without the export's leading file id.
+  final String name;
+  final String mediaType;
+  final Uint8List data;
+}
+
+/// One conversation exactly as the export carries it, plus its images: what
+/// the Host-side importer converts (branch, reasoning, cards and titles are
+/// its rules, not this package's).
+class DeepSeekSessionBundle {
+  const DeepSeekSessionBundle({required this.id, required this.conversation, required this.images});
+
+  final String id;
+
+  /// The parsed `chat_sessions/<id>.json` document.
+  final Map<String, Object?> conversation;
+  final List<DeepSeekBundleImage> images;
+}
+
+/// The images in one conversation's export directory, by extension. The Host
+/// decides which ones the selected branch actually references.
+const _imageMediaTypes = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+};
+
+final _imageFileId = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[_-]',
+  caseSensitive: false,
+);
 
 /// The file at a path is not a DeepSeek export.
 class DeepSeekExportException implements Exception {
@@ -100,7 +150,7 @@ bool isDeepSeekExport(String path) {
   }
 }
 
-/// The conversations in the export at [path], the longest first.
+/// The conversations in the export at [path], the most recently used first.
 List<DeepSeekSessionSummary> listDeepSeekExport(String path) => _open(path, (entries) {
   final updated = _updatedAt(entries['chat_session_index.json']);
   final result = <DeepSeekSessionSummary>[];
@@ -116,8 +166,24 @@ List<DeepSeekSessionSummary> listDeepSeekExport(String path) => _open(path, (ent
       ),
     );
   }
-  return result..sort((a, b) => b.messageCount.compareTo(a.messageCount));
+  return result..sort(_newestFirst);
 });
+
+/// Last used, newest first; a conversation with no usable time (or two with
+/// the same time) falls back to the longer one.
+int _newestFirst(DeepSeekSessionSummary a, DeepSeekSessionSummary b) {
+  final at = a.updatedAt;
+  final bt = b.updatedAt;
+  if (at != null && bt != null) {
+    final byTime = bt.compareTo(at);
+    if (byTime != 0) return byTime;
+  } else if (at != null) {
+    return -1;
+  } else if (bt != null) {
+    return 1;
+  }
+  return b.messageCount.compareTo(a.messageCount);
+}
 
 /// The conversations named by [ids], in that order. One that is missing or
 /// unreadable is left out.
@@ -129,6 +195,90 @@ List<DeepSeekSession> readDeepSeekSessions(String path, List<String> ids) => _op
         if (_read(id, entry) case final session? when session.messages.isNotEmpty) session,
   ];
 });
+
+/// The raw conversations named by [ids] with their images, for the Host-side
+/// importer. A conversation missing from the archive is left out.
+///
+/// Only images the selected branch references are carried: the Host converts
+/// that branch, and images from abandoned branches would otherwise use up the
+/// per-conversation budget and be dropped there.
+List<DeepSeekSessionBundle> readDeepSeekSessionBundles(String path, List<String> ids) => _open(path, (entries) {
+  final sessions = _sessions(entries);
+  final result = <DeepSeekSessionBundle>[];
+  for (final id in ids) {
+    final entry = sessions[id];
+    if (entry == null) continue;
+    final json = _json(entry);
+    if (json is! Map<String, Object?>) continue;
+    final images = <DeepSeekBundleImage>[];
+    var bytes = 0;
+    for (final exportPath in _branchImagePaths(json)) {
+      final file = entries[exportPath];
+      if (file == null || file.size > deepSeekImageMaxBytes) continue;
+      final mediaType = _imageMediaType(exportPath);
+      if (mediaType == null) continue;
+      if (bytes + file.size > 32 * 1024 * 1024) continue;
+      images.add(
+        DeepSeekBundleImage(
+          path: exportPath,
+          name: _imageName(exportPath),
+          mediaType: mediaType,
+          data: Uint8List.fromList(file.content),
+        ),
+      );
+      bytes += file.size;
+      file.clear();
+    }
+    result.add(DeepSeekSessionBundle(id: id, conversation: json, images: images));
+  }
+  return result;
+});
+
+/// The `FILE.export_path` values of the branch ending at `current_message_id`.
+/// Mirrors the Host's branch rule: current, else the greatest message id, then
+/// follow `parent_id` to a root; a broken or looping chain stops at the break.
+List<String> _branchImagePaths(Map<String, Object?> json) {
+  final messages = json['messages'];
+  if (messages is! List<Object?>) return const [];
+  final byId = <int, Map<String, Object?>>{};
+  int? newest;
+  for (final message in messages.whereType<Map<String, Object?>>()) {
+    final id = message['id'];
+    if (id is! int) continue;
+    byId[id] = message;
+    if (newest == null || id > newest) newest = id;
+  }
+  final current = json['current_message_id'];
+  var message = current is int ? byId[current] : null;
+  message ??= newest == null ? null : byId[newest];
+  final paths = <String>[];
+  final seen = <int>{};
+  while (message != null) {
+    final id = message['id'];
+    if (id is! int || !seen.add(id)) break;
+    for (final fragment in _list(message['fragments'])) {
+      if (fragment['type'] != 'FILE') continue;
+      for (final file in _list(fragment['files'])) {
+        if (file['is_image'] != true) continue;
+        final exportPath = file['export_path'];
+        if (exportPath is String && exportPath.isNotEmpty) paths.add(exportPath);
+      }
+    }
+    final parent = message['parent_id'];
+    message = parent is int ? byId[parent] : null;
+  }
+  return paths.reversed.toList();
+}
+
+String? _imageMediaType(String name) {
+  final at = name.lastIndexOf('.');
+  return at < 0 ? null : _imageMediaTypes[name.substring(at).toLowerCase()];
+}
+
+String _imageName(String name) {
+  final leaf = name.substring(name.lastIndexOf('/') + 1);
+  return leaf.replaceFirst(_imageFileId, '');
+}
 
 T _open<T>(String path, T Function(Map<String, ArchiveFile> entries) read) {
   final input = InputFileStream(path);

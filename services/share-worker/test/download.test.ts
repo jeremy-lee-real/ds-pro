@@ -21,7 +21,7 @@ const KEY = 'dsh-k7m3x9qp';
 const TOKEN = 'dshc_' + 'A'.repeat(43);
 const CN = 'https://dshgo-cn.oss-cn-hongkong.aliyuncs.com/';
 const CN_URL = `${CN}${VERSION}/${APK}`;
-const GITHUB_URL = `https://github.com/ccch1mneyyy/dsh-go/releases/download/v${VERSION}/${APK}`;
+const GITHUB_URL = `https://github.com/jeremy-lee-real/ds-pro/releases/download/v${VERSION}/${APK}`;
 const DL = 'https://dl.dshtui.com/';
 const DL_URL = `${DL}download/${VERSION}/${APK}`;
 

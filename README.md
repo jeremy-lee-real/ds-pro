@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lijiyang2007/ds-pro/releases/latest"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&logo=android&logoColor=white&labelColor=2B3245"></a>
+  <a href="https://github.com/jeremy-lee-real/ds-pro/releases/latest"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&logo=android&logoColor=white&labelColor=2B3245"></a>
   <a href="LICENSE"><img alt="许可证 AGPL-3.0" src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-AGPL--3.0-4B67B4?style=flat-square&labelColor=2B3245"></a>
-  <a href="https://github.com/lijiyang2007/ds-pro/releases/latest"><img alt="最新版 v1.3.0" src="https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88-v1.3.0-4B67B4?style=flat-square&labelColor=2B3245"></a>
+  <a href="https://github.com/jeremy-lee-real/ds-pro/releases/latest"><img alt="最新版 v1.5.0" src="https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88-v1.5.0-4B67B4?style=flat-square&labelColor=2B3245"></a>
 </p>
 
 <br>
@@ -22,7 +22,7 @@
 <p align="center">从 GitHub Releases 获取最新版 APK。常见 64 位 Android 手机选 <b>arm64</b> 包；当前仅提供 Android 版。</p>
 
 <p align="center">
-  <a href="https://github.com/lijiyang2007/ds-pro/releases/latest"><img alt="从 GitHub Releases 下载" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>
+  <a href="https://github.com/jeremy-lee-real/ds-pro/releases/latest"><img alt="从 GitHub Releases 下载" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>
 </p>
 
 <p align="center">
@@ -168,7 +168,7 @@ DS Pro 只保留「本机运行」这件事，去掉了远程相关的入口与�
 
 安装要求为 Android 8.0（API 26）及以上。Release 页面上的 **arm64** 安装包适用于常见的 64 位 Android 手机；当前仓库没有 x86_64 或 32 位 ARM 构建。
 
-1. 从 [GitHub Releases](https://github.com/lijiyang2007/ds-pro/releases/latest) 下载对应架构的 APK，并按系统提示允许该安装来源。
+1. 从 [GitHub Releases](https://github.com/jeremy-lee-real/ds-pro/releases/latest) 下载对应架构的 APK，并按系统提示允许该安装来源。
 2. 首次启动时选择在本机安装运行环境（或「酒馆」模式）。
 3. 为所选模型提供方配置模型和所需凭据，再开始对话。
 
@@ -239,7 +239,7 @@ Android 8 及以上。手机直接下载 Release 页面上的安装包即可。�
 先取得完整源码和项目资源。`app/pubspec.yaml` 声明的字体、图片等都是构建输入，运行时包由下面的脚本生成。
 
 ```bash
-git clone https://github.com/lijiyang2007/ds-pro.git
+git clone https://github.com/jeremy-lee-real/ds-pro.git
 cd ds-pro
 
 bash tooling/setup-toolchain.sh
@@ -272,7 +272,7 @@ DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --keep-daemon
 
 ## 参与贡献
 
-问题反馈和改进建议可提交到 [Issues](https://github.com/lijiyang2007/ds-pro/issues)。代码、文档和翻译贡献请先看 [CONTRIBUTING.md](CONTRIBUTING.md)。
+问题反馈和改进建议可提交到 [Issues](https://github.com/jeremy-lee-real/ds-pro/issues)。代码、文档和翻译贡献请先看 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 安全问题请按 [SECURITY.md](SECURITY.md) 报告，避免在公开 Issue 中提交漏洞细节或凭据。
 

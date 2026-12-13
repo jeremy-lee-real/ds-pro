@@ -79,21 +79,15 @@ class UpdateChecker {
     for (var i = 0; i < official.length; i++) {
       collect(official[i], results[i]);
     }
-    // The API and the direct GitHub manifest point to the same release. Only
-    // spend API quota when GitHub's manifest was unavailable.
-    final githubAnswered = official.indexWhere((e) => e.mirrorId == UpdateMirror.github.id);
-    if (githubAnswered < 0 || results[githubAnswered] is! ReleaseInfo) {
-      for (final endpoint in endpoints.where((e) => e.kind == EndpointKind.githubApi)) {
-        collect(endpoint, await _try(endpoint));
-      }
-    }
-    // Unofficial mirrors keep checks working when all official routes fail,
-    // but cannot override a release established by an official source.
+    // The API and the accelerators all describe the same release. They are
+    // only asked when no official manifest answered, and are asked together:
+    // github.com being unreachable must not cost a timeout per mirror before
+    // the one that works is found.
     if (latest == null) {
-      final mirrors = endpoints.where((e) => e.isAccelerator).toList();
-      final results = await Future.wait(mirrors.map(_try));
-      for (var i = 0; i < mirrors.length; i++) {
-        collect(mirrors[i], results[i]);
+      final fallback = sources.fallbackEndpoints(preferred: preferred);
+      final answers = await Future.wait(fallback.map(_try));
+      for (var i = 0; i < fallback.length; i++) {
+        collect(fallback[i], answers[i]);
       }
     }
     return latest ?? CheckFailed(_summarize(attempts.map((a) => a.$2)), attempts: attempts);

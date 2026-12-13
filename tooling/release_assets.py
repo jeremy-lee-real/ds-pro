@@ -40,7 +40,12 @@ from build_number import MAX_VERSION_CODE, decode
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FLAVORS = ("arm64", "x64")
 FLAVOR_ABI = {"arm64": "arm64-v8a", "x64": "x86_64"}
-REPO = "ccch1mneyyy/dsh-go"
+REPO = "jeremy-lee-real/ds-pro"
+PRODUCT = "DS-Pro"
+PRODUCT_NAME = "DS Pro"
+# Releases before the rename used the upstream repository's asset names; delta
+# patches still read those historical APKs.
+LEGACY_PRODUCT = "dsh-go"
 VERSION_RE = re.compile(r"^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+(\d+))?$")
 BADGING_RE = re.compile(r"^package: .*?\bversionCode='(\d*)' versionName='([^']*)'", re.MULTILINE)
 CACHE = pathlib.Path.home() / ".cache" / "dshgo-release" / "apk"
@@ -153,16 +158,31 @@ def listed(sums: pathlib.Path, name: str) -> str | None:
     return None
 
 
-def published_apk(tag: str, cache: pathlib.Path) -> pathlib.Path:
+def published_apk(tag: str, cache: pathlib.Path) -> pathlib.Path | None:
     """[tag]'s arm64 APK from its GitHub release, kept in [cache], as the
-    release's SHA256SUMS says it is."""
-    name = f"dsh-go-{tag.removeprefix('v')}-arm64.apk"
-    apk, sums = cache / tag / name, cache / tag / "SHA256SUMS"
-    if not (apk.is_file() and listed(sums, name) == sha256(apk)):
-        gh("release", "download", tag, "--pattern", name, "--pattern", "SHA256SUMS", "--dir", str(cache / tag), "--clobber")
-        if listed(sums, name) != sha256(apk):
-            raise ReleaseError(f"{tag}: {name} doesn't match the release's SHA256SUMS")
-    return apk
+    release's SHA256SUMS says it is. New releases use DS-Pro-*; historical
+    releases still carry dsh-go-*.
+
+    None when the release has no SHA256SUMS (the first published DS Pro release
+    predates the file): the delta cannot be verified, so it is skipped with a
+    warning instead of failing the whole release."""
+    version = tag.removeprefix("v")
+    for name in (f"{PRODUCT}-{version}-arm64.apk", f"{LEGACY_PRODUCT}-{version}-arm64.apk"):
+        apk, sums = cache / tag / name, cache / tag / "SHA256SUMS"
+        if apk.is_file() and listed(sums, name) == sha256(apk):
+            return apk
+        try:
+            gh("release", "download", tag, "--pattern", name, "--pattern", "SHA256SUMS", "--dir", str(cache / tag), "--clobber")
+        except ReleaseError:
+            continue
+        if listed(sums, name) == sha256(apk):
+            return apk
+        if not sums.is_file():
+            print(f"WARNING: {tag} has no SHA256SUMS; skipping its delta patch", file=sys.stderr)
+            return None
+        raise ReleaseError(f"{tag}: {name} doesn't match the release's SHA256SUMS")
+    print(f"WARNING: {tag} has no {PRODUCT} or legacy {LEGACY_PRODUCT} arm64 APK; skipping its delta patch", file=sys.stderr)
+    return None
 
 
 def base_layer_sha256(path: pathlib.Path) -> str | None:
@@ -190,7 +210,7 @@ def patch_from(old: pathlib.Path, old_version: str, new: pathlib.Path, name: str
         new_base = base_layer_sha256(new)
         if new_base is not None and old_base != new_base:
             print(f"WARNING: base layer SHA-256 changed from {old_version}: {old_base} -> {new_base}; delta savings may be reduced")
-    patch = out / f"dsh-go-{name}-from-{old_version.partition('+')[0]}-arm64.dshdelta"
+    patch = out / f"{PRODUCT}-{name}-from-{old_version.partition('+')[0]}-arm64.dshdelta"
     apk_delta.make(old, new, patch)
     size = patch.stat().st_size
     share = size / new.stat().st_size
@@ -262,7 +282,7 @@ def main() -> None:
     assets = {}
     sums = []
     for flavor, path in sources.items():
-        asset = f"dsh-go-{name}-{flavor}.apk"
+        asset = f"{PRODUCT}-{name}-{flavor}.apk"
         target = args.out / asset
         shutil.copyfile(path, target)
         digest = sha256(target)
@@ -280,6 +300,8 @@ def main() -> None:
         try:
             for old_tag in previous_releases(tag, args.delta_from):
                 old = published_apk(old_tag, CACHE)
+                if old is None:
+                    continue
                 old_name, old_code = apk_version(aapt2, old)
                 patch = patch_from(old, f"{old_name}+{old_code}", args.out / assets["arm64"]["name"], name, args.out)
                 if patch:
@@ -293,7 +315,7 @@ def main() -> None:
         "schema": 1,
         "version": f"{name}+{build}",
         "tag": tag,
-        "title": f"DSH Go {name}",
+        "title": f"{PRODUCT_NAME} {name}",
         "publishedAt": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "notes": args.notes.read_text(encoding="utf-8").strip() if args.notes else "",
         "page": f"https://github.com/{REPO}/releases/tag/{tag}",
@@ -307,13 +329,20 @@ def main() -> None:
         built = f"{decode(build):%Y-%m-%d %H:%M} UTC+8"
     except ValueError:
         built = "custom build number"
-    print(f"DSH Go {name}+{build} ({built})")
+    print(f"{PRODUCT} {name}+{build} ({built})")
     print(f"{args.out}:")
     for line in sums:
         print("  " + line)
     print("  update.json")
     notes = f" --notes-file {args.notes}" if args.notes else ""
-    print(f"\ngh release create {tag} {args.out}/* --repo {REPO} --title 'DSH Go {name}'{notes}")
+    release_files = [args.out / f"{PRODUCT}-{name}-{flavor}.apk" for flavor in sources]
+    release_files += [args.out / "SHA256SUMS", args.out / "update.json"]
+    ipa = args.out / f"{PRODUCT}-{name}-ios-unsigned.ipa"
+    if ipa.is_file():
+        release_files.append(ipa)
+    # Never `dist/*`: an old IPA left there must not be uploaded as this release.
+    print("\ngh release create " + " ".join(str(path) for path in release_files) +
+          f" --repo {REPO} --title '{PRODUCT_NAME} {name}'{notes}")
 
 
 if __name__ == "__main__":

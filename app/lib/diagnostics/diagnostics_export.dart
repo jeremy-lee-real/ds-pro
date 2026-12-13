@@ -75,7 +75,7 @@ class DiagnosticsExporter {
   }
 
   /// A fresh bundle in the phone's Downloads; returns where
-  /// (`Download/DSH-Go/dsh-go-diagnostics-….zip`).
+  /// (`Download/DS Pro/dsh-go-diagnostics-….zip`).
   Future<String> saveToDownloads({void Function(DiagnosticsStep step)? onStep}) async {
     final dir = await Directory('${(await _cacheRoot()).path}/diagnostics').create(recursive: true);
     // Another widget may build a bundle while the native worker still reads ours.

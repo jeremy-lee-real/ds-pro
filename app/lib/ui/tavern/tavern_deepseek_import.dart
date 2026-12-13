@@ -1,9 +1,9 @@
 // 从 DeepSeek 接回来: a conversation that can't go on in DeepSeek's own app,
 // carried over to be continued here. The person brings the ZIP DeepSeek's
 // 「导出所有历史对话」gives them (picked, or shared to the app); one sheet
-// lists what is in it, the longest first with that one already ticked, and
-// one button takes the ticked ones in and opens the first. Nothing is named,
-// configured or sent to a model on the way.
+// lists what is in it, the most recently used first with that one already
+// ticked, and one button takes the ticked ones in and opens the first. Nothing
+// is named, configured or sent to a model on the way.
 
 import 'dart:async';
 
@@ -52,7 +52,8 @@ class _DeepSeekSheet extends ConsumerStatefulWidget {
 }
 
 class _DeepSeekSheetState extends ConsumerState<_DeepSeekSheet> {
-  /// Rows shown before 「显示更多」: the long conversations are the ones looked for.
+  /// Rows shown before 「显示更多」: the most recent conversations are the ones
+  /// looked for.
   static const _page = 30;
 
   List<TavernDeepSeekSession>? _sessions;
@@ -74,7 +75,7 @@ class _DeepSeekSheetState extends ConsumerState<_DeepSeekSheet> {
       if (!mounted) return;
       setState(() {
         _sessions = sessions;
-        // The longest one not here yet is almost always the one they came for.
+        // The most recent one not here yet is almost always the one they came for.
         if (sessions.where((s) => s.imported == null).firstOrNull case final first?) _picked.add(first.id);
       });
     } on Object {
@@ -88,7 +89,7 @@ class _DeepSeekSheetState extends ConsumerState<_DeepSeekSheet> {
       _failed = false;
     });
     try {
-      // In the list's order, so the longest is the one that opens.
+      // In the list's order, so the most recent is the one that opens.
       final ids = [
         for (final session in _sessions!)
           if (_picked.contains(session.id)) session.id,

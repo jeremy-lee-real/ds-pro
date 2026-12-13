@@ -43,7 +43,7 @@ class _Moving extends PreviewTavern {
 }
 
 void main() {
-  testWidgets('导入 › 从 DeepSeek 接回来 ticks the longest conversation and takes in what is ticked', (tester) async {
+  testWidgets('导入 › 从 DeepSeek 接回来 ticks the most recent conversation and takes in what is ticked', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tavern.inspected, '/downloads/deepseek_data.zip');
-    // The longest is ticked from the start; one tap would bring it over.
+    // The most recent one not here yet is ticked from the start; one tap would bring it over.
     expect(find.text('接回来（1）'), findsOneWidget);
     expect(find.text('已经接回来了，点开继续'), findsOneWidget);
     expect(find.text('没有标题的对话'), findsOneWidget);

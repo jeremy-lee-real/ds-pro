@@ -19,6 +19,10 @@ val hasWholeReleaseKey = listOf("storeFile", "keyAlias").all { !keyProps.getProp
     listOf("storePassword", "keyPassword").all { !keyProps.getProperty(it).isNullOrEmpty() } &&
     file(keyProps.getProperty("storeFile")).exists()
 
+// DS Pro's own package, so it is a separate app from the upstream dsh-go one it
+// was forked from (same namespace: the native sources stay where they are).
+val appIdBase = "com.dspro.app"
+
 // Side-by-side test builds (tooling/build-apk.sh --side): their own package and launcher
 // name, so they install next to the released app instead of over it. Same signing key.
 val sideBuild = providers.environmentVariable("DSH_SIDE_BUILD").orNull == "1"
@@ -32,13 +36,13 @@ abstract class SideShortcuts : DefaultTask() {
 
     @TaskAction
     fun write() {
-        val main = "android:targetPackage=\"io.github.ccch1mneyyy.dsh_app\""
+        val main = "android:targetPackage=\"$appIdBase\""
         val text = source.get().asFile.readText()
         check(main in text) { "shortcuts.xml no longer names the package as $main" }
         val out = outputDir.get().asFile.resolve("xml")
         out.mkdirs()
         out.resolve("shortcuts.xml").writeText(
-            text.replace(main, "android:targetPackage=\"io.github.ccch1mneyyy.dsh_app${suffix.get()}\""))
+            text.replace(main, "android:targetPackage=\"$appIdBase${suffix.get()}\""))
     }
 }
 
@@ -71,8 +75,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // BuildConfig.APPLICATION_ID is the installed package (a --side build gets its .test
+    // suffix); package identity checks must not hard-code the Kotlin namespace.
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
-        applicationId = "io.github.ccch1mneyyy.dsh_app"
+        applicationId = appIdBase
         if (sideBuild) applicationIdSuffix = sideSuffix
         manifestPlaceholders["appLabel"] = if (sideBuild) "DS Pro 测试" else "DS Pro"
         // java.nio.file (symlinks while unpacking the rootfs) needs API 26.
@@ -210,6 +220,8 @@ dependencies {
     // pulls in (bcprov-jdk15to18:1.81); adding jdk18on next to it duplicates every class.
     implementation("org.bouncycastle:bcpkix-jdk15to18:1.81")
     implementation("androidx.webkit:webkit:1.15.0") // Apache-2.0: web islands' force dark (webview_flutter's own version)
+    // Launch clips and video wallpapers play on ExoPlayer (media3); MediaPlayer's loop had a seam.
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
 }
 
 if (sideBuild) {

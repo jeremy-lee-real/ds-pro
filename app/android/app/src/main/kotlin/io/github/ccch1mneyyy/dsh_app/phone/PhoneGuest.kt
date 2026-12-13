@@ -146,9 +146,19 @@ export function apply(ctx) {
 
     internal fun patchYaml(rootfs: File): String {
         val info = runCatching { Json.parse(guestFile(rootfs, "/etc/dsh-app/runtime.json").readText()) as? Map<*, *> }.getOrNull()
-        val supported = (info?.get("dshPatches") as? List<*>)?.contains(CALLER_PATCH) == true
+        val supported = (info?.get("dshPatches") as? List<*>)?.any {
+            it == CALLER_PATCH || it == "dsh-mcp-client.diff"
+        } == true
         return PATCH_YAML + (if (supported) "        dshGoPhoneCaller: true\n" +
-            "    - id: dsh-app-phone-skills\n      name: '$SKILLS'\n" else "") + DIAGNOSTICS_PRESET_YAML
+            "    - id: dsh-app-phone-skills\n      name: '$SKILLS'\n" else "") + diagnosticsPresetYaml(rootfs)
+    }
+
+    private fun diagnosticsPresetYaml(rootfs: File): String {
+        // New tool registries replaced executors; an older installed runtime must still boot.
+        val registry = "@deepseek-ai/dsh-tool-registry-native"
+        return if (guestFile(rootfs, "/opt/dsh/node_modules/$registry/package.json").isFile) {
+            DIAGNOSTICS_PRESET_YAML.replace("@deepseek-ai/dsh-tool-executor-native", registry)
+        } else DIAGNOSTICS_PRESET_YAML
     }
 
     /** Writes this launch's socket name and token, owner-only. */

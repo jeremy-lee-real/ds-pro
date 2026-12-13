@@ -28,7 +28,7 @@ FAKE_GH = """#!{python}
 import json, os, shutil, sys
 args = sys.argv[1:]
 open(os.environ["FAKE_LOG"], "a").write(" ".join(args) + "\\n")
-assert args[:1] == ["release"] and args[args.index("--repo") + 1] == "ccch1mneyyy/dsh-go", args
+assert args[:1] == ["release"] and args[args.index("--repo") + 1] == "jeremy-lee-real/ds-pro", args
 if args[1] == "list":
     print(os.environ["FAKE_RELEASES"])
 elif args[1] == "download":
@@ -180,7 +180,7 @@ class DeltaTest(unittest.TestCase):
         old, new = apk(self.dir / "old.apk", 1), apk(self.dir / "new.apk", 2, libapp_seed=1)
         with contextlib.redirect_stdout(io.StringIO()):
             patch = patch_from(old, "1.0.7+10311844", new, "1.0.8", self.dir / "out")
-        name = "dsh-go-1.0.8-from-1.0.7-arm64.dshdelta"
+        name = "DS-Pro-1.0.8-from-1.0.7-arm64.dshdelta"
         path = self.dir / "out" / name
         self.assertEqual(patch, {"from": sha(old), "fromVersion": "1.0.7+10311844", "name": name, "size": path.stat().st_size, "sha256": sha(path)})
         self.assertLess(patch["size"], 0.1 * new.stat().st_size)
@@ -254,12 +254,13 @@ class PublishedTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def release(self, tag, sums_for=None):
+    def release(self, tag, sums_for=None, name=None, sums=True):
         folder = self.assets / tag
         folder.mkdir(parents=True)
-        name = f"dsh-go-{tag[1:]}-arm64.apk"
+        name = name or f"DS-Pro-{tag[1:]}-arm64.apk"
         path = apk(folder / name, 7)
-        (folder / "SHA256SUMS").write_text(f"{sums_for or sha(path)}  {name}\n")
+        if sums:
+            (folder / "SHA256SUMS").write_text(f"{sums_for or sha(path)}  {name}\n")
         return path
 
     def test_the_newest_releases_before_this_one(self):
@@ -272,7 +273,7 @@ class PublishedTest(unittest.TestCase):
         original = self.release("v1.0.7")
         cache = self.dir / "cache"
         got = published_apk("v1.0.7", cache)
-        self.assertEqual(got, cache / "v1.0.7" / "dsh-go-1.0.7-arm64.apk")
+        self.assertEqual(got, cache / "v1.0.7" / "DS-Pro-1.0.7-arm64.apk")
         self.assertEqual(got.read_bytes(), original.read_bytes())
         self.assertEqual(published_apk("v1.0.7", cache), got)
         self.assertEqual(self.log.read_text().count("release download v1.0.7"), 1)
@@ -286,9 +287,25 @@ class PublishedTest(unittest.TestCase):
         with self.assertRaisesRegex(ReleaseError, "doesn't match the release's SHA256SUMS"):
             published_apk("v1.0.6", self.dir / "cache")
 
-    def test_gh_failing_says_how_to_go_without(self):
-        with self.assertRaisesRegex(ReleaseError, "--delta-from 0"):
-            published_apk("v0.1.0", self.dir / "cache")
+    def test_historical_dsh_go_asset_is_still_read(self):
+        original = self.release("v1.0.5", name="dsh-go-1.0.5-arm64.apk")
+        got = published_apk("v1.0.5", self.dir / "cache")
+        self.assertEqual(got, self.dir / "cache" / "v1.0.5" / "dsh-go-1.0.5-arm64.apk")
+        self.assertEqual(got.read_bytes(), original.read_bytes())
+
+    def test_gh_failing_skips_the_patch_with_a_warning(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertIsNone(published_apk("v0.1.0", self.dir / "cache"))
+        self.assertIn("skipping its delta patch", err.getvalue())
+
+    def test_a_release_without_sums_is_skipped_with_a_warning(self):
+        # v1.3.0 shipped only the APK; the delta cannot be verified.
+        self.release("v1.3.0", sums=False)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertIsNone(published_apk("v1.3.0", self.dir / "cache"))
+        self.assertIn("has no SHA256SUMS", err.getvalue())
 
 
 if __name__ == "__main__":

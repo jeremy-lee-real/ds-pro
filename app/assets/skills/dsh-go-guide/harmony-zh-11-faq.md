@@ -103,7 +103,7 @@ AI 说不支持：看屏幕、点按其他应用、读剪贴板、按名字找�
 ## App 会发送哪些数据
 
 <!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`设置 › 隐私与分享 › 发送匿名使用统计` · [打开](dshgo://open/usage-stats)
+`设置 › 隐私与分享 › 发送匿名使用统计`
 
 鸿蒙版暂不发送使用统计。这个开关关着，不能打开，第一次打开 App 时的欢迎页和升级提示里也没有它。
 

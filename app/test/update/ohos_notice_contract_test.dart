@@ -133,15 +133,17 @@ void main() {
     SharedPreferences.setMockInitialValues({'update_latest': jsonEncode(manifest())});
     final c = container();
     final control = c.read(appUpdateProvider.notifier);
-    expect(await control.autoCheckIfDue(), isTrue);
+    // A refresh that fails never turns the cached offer into an automatic one.
+    expect(await control.autoCheckIfDue(), isFalse);
     expect(c.read(appUpdateProvider).checkFailure, isNotNull);
+    expect(c.read(appUpdateProvider).hasUpdate, isTrue);
     expect(c.read(appUpdateProvider).noticePage, isNotNull);
     expect(http.urls, [feed]);
     now = now.add(const Duration(hours: 3));
     expect(await control.autoCheckIfDue(), isFalse);
     expect(http.urls, [feed]);
     now = now.add(const Duration(hours: 1));
-    expect(await control.autoCheckIfDue(), isTrue);
+    expect(await control.autoCheckIfDue(), isFalse);
     expect(http.urls, [feed, feed]);
     expect(apkCalls, isEmpty);
   });

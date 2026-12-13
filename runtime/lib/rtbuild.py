@@ -1087,6 +1087,12 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
                       "    - id: dsh-go-bridge\n"
                       "      name: %s/lib/index.js\n" % DSH_GO_BRIDGE)
             patch += bridge_shared_rows()
+            # DS Pro: new conversations default to the chat preset (the one that
+            # follows DeepSeek's own web chat), not to standard. Rows above
+            # insert preset-chat before this one sets the default.
+            patch += ("- id: agent-preset-registry\n"
+                      "  config:\n"
+                      "    default: chat\n")
         f(DSH_WEB_PATCH.lstrip("/"), patch)
     d("root/.dsh", 0o700)
     d("root/.l2s", 0o700)          # PROOT_L2S_DIR: hard-link backing files (kept with /root on upgrade)

@@ -61,7 +61,7 @@ class MainActivity : FlutterActivity() {
         // 「打开 App 时自动启动」: DSH boots while Flutter starts, not after its first frame.
         LaunchStart.onActivityCreate(this)
         // 启动画面: the first activity of a cold start hands the system's launch window to Dart's.
-        LaunchScreen.onActivityCreate(this, coldDart = FlutterEngineCache.getInstance().get(ENGINE_ID) == null)
+        val launchVariant = LaunchScreen.onActivityCreate(this, coldDart = FlutterEngineCache.getInstance().get(ENGINE_ID) == null)
         // Recreated, or reopened from recents: the launch intent is an old notification tap or
         // link that was handled back then. Don't let the plugins route it again.
         if (savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) {
@@ -80,13 +80,13 @@ class MainActivity : FlutterActivity() {
         current = WeakReference(this)
         // After LaunchScreen read what this launch's splash showed: the next ones show the icon
         // (and launch screen) chosen now (Android 13+).
-        LaunchThemeSync.sync(this)
+        LaunchThemeSync.syncAsync(this, preReadVariant = launchVariant)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         // Light / dark: a custom launch screen's plain splash colour (the page's) may change with it.
-        LaunchThemeSync.sync(this)
+        LaunchThemeSync.syncAsync(this)
         // The language: other apps' text actions are named in it.
         textActions?.forget()
     }

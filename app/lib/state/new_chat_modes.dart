@@ -13,9 +13,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'hosts_state.dart' show HostRef;
 import 'models_state.dart' show modelSelectionScopeProvider;
 
-/// Presets a new chat never offers: the companion room's own preset is set up
+/// Presets the settings list and a new chat never offer: the companion room
+/// has its own presets, set up by the room.
+const companionPresetIds = {'dsh-go-companion', 'dsh-go-companion-full'};
+
+/// Presets a new chat never offers: the companion room's own presets are set up
 /// by the room, and the diagnostics one is internal and carries no tools.
-const hiddenNewChatPresets = {'dsh-go-companion-full', 'dsh-go-diagnostics'};
+const hiddenNewChatPresets = {...companionPresetIds, 'dsh-go-diagnostics'};
 
 /// What the new-chat screen asked for. Null fields keep the Host's default.
 class NewChatModes {

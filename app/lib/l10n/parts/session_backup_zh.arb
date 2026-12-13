@@ -71,5 +71,96 @@
   "backupOnPhone": "手机上的备份",
   "backupEmpty": "还没有备份。备份仅保存在本机，卸载 App 会丢失。",
   "backupRestore": "恢复到当前工作区",
-  "backupDeleteConfirm": "删除手机上的这条备份及其恢复记录？不会删除主机上的对话。"
+  "backupDeleteConfirm": "删除手机上的这条备份及其恢复记录？不会删除主机上的对话。",
+  "importEntryTitle": "导入",
+  "importDeepSeekTitle": "导入 DeepSeek 对话",
+  "importDeepSeekPageSubtitle": "把 DeepSeek 官网的历史对话接回 DS Pro：存进本机对话，或接回酒馆继续聊。",
+  "importDeepSeekModeSection": "导入方式",
+  "importDeepSeekLocalSection": "导入到本机对话",
+  "importDeepSeekLocalSectionFooter": "按 DeepSeek 官网当前分支、思考、联网搜索和附件还原成普通对话。",
+  "importDeepSeekLocalAccountHint": "从当前账号导出，直接存进本机对话",
+  "importDeepSeekLocalFileHint": "选择从 DeepSeek 官网「导出所有历史对话」下载的 ZIP",
+  "importDeepSeekLocalWorkspace": "导入到",
+  "importDeepSeekLocalWorkspaceHint": "新对话会出现在这个工作区",
+  "importDeepSeekLocalNoWorkspace": "还没有工作区",
+  "importDeepSeekLocalCreateWorkspace": "创建默认工作区",
+  "importDeepSeekLocalCreateWorkspaceFailed": "工作区没有创建成功。",
+  "importDeepSeekLocalWorkspaceLoading": "正在读取工作区…",
+  "importDeepSeekLocalSheetTitle": "选择要导入的本机对话",
+  "importDeepSeekLocalFound": "这个 ZIP 里有 {count} 个对话",
+  "@importDeepSeekLocalFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeepSeekLocalImported": "已导入",
+  "importDeepSeekLocalTake": "导入（{count}）",
+  "@importDeepSeekLocalTake": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeepSeekLocalTaking": "正在导入 {done}/{total}",
+  "@importDeepSeekLocalTaking": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeepSeekLocalDone": "已导入 {imported} 个对话，跳过 {failed} 个。",
+  "@importDeepSeekLocalDone": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeepSeekLocalAllFailed": "这些对话都没能导入，已写入的保留。",
+  "importDeepSeekLocalImagesDropped": "导入的对话里有 {count} 张图片没能导入。",
+  "@importDeepSeekLocalImagesDropped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeepSeekLocalDuplicate": "选中的对话里有已经导入过的，仍要再导入一份吗？",
+  "importDeepSeekLocalDuplicateAction": "再导入",
+  "importDeepSeekLocalNoConversations": "这个 ZIP 里没有可导入的对话",
+  "importDeepSeekLocalEngineOffline": "本机引擎还没连上，稍后再试。",
+  "importDeepSeekLocalTavernSection": "导入到酒馆",
+  "importDeepSeekLocalTavernFooter": "接回酒馆的角色对话；和本机对话的分组、模型设置互不影响。",
+  "importDeepSeekAccountSection": "官方账号导入",
+  "importDeepSeekAccountHint": "自动请求 DeepSeek 生成历史对话导出，下载后接回酒馆",
+  "importDeepSeekSignIn": "登录 DeepSeek 账号",
+  "importDeepSeekSignInHint": "登录后就能自动导出；也可以先用手工导出的 ZIP",
+  "importDeepSeekAccountFooter": "账号凭证只留在本机引擎里，App 只拿到一次性下载链接。",
+  "importDeepSeekFileSection": "ZIP 导入",
+  "importDeepSeekFileHint": "选择从 DeepSeek 官网「导出所有历史对话」下载的 ZIP",
+  "importDeepSeekExporting": "正在请求 DeepSeek 生成导出…",
+  "importDeepSeekDownloading": "正在下载导出：{received}{total}",
+  "@importDeepSeekDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "importDeepSeekFailed": "导入没有完成，请稍后再试。",
+  "importDeepSeekLocalTooLarge": "这个 ZIP 超过引擎允许的上传大小，请先在 DeepSeek 官网分批导出或换一个更小的 ZIP。",
+  "importDeepSeekLocalInterrupted": "导入中断了，已经写入的对话会保留；可以再导入一次。"
 }

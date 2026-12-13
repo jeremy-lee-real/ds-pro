@@ -23,5 +23,15 @@
   "performanceRefreshHintOhos": "自动：动画和滚动时用最高刷新率，停下交回系统；最高：一直最高，更耗电也更热；系统：不额外要求。",
   "performanceFrameCache": "帧缓存",
   "performanceFrameCacheHint": "更顺滑，触摸响应略慢一点",
-  "searchKwRefreshRate": "刷新率 高刷 120Hz 90Hz 流畅"
+  "searchKwRefreshRate": "刷新率 高刷 120Hz 90Hz 流畅",
+  "performanceMotionDetails": "动效细节",
+  "performanceMotionDetailsHint": "按需开启渐进模糊、扫光与文字出场",
+  "performanceProgressiveBlur": "渐进边缘模糊",
+  "performanceProgressiveBlurHint": "顶栏与底栏下方柔和过渡模糊",
+  "performanceTextShimmer": "思考文字扫光",
+  "performanceTextShimmerHint": "思考与执行状态文字轻柔扫光",
+  "performanceTextScramble": "文字乱序出场",
+  "performanceTextScrambleHint": "标题与状态切换时字符轻度解码过渡",
+  "performanceDynamicToolbar": "弹出工具栏动效",
+  "performanceDynamicToolbarHint": "工具栏展开与回落使用弹簧过渡"
 }

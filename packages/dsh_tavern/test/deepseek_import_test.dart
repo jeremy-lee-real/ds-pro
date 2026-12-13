@@ -34,7 +34,7 @@ void main() {
   });
   tearDown(() => directory.delete(recursive: true));
 
-  test('an export lists its conversations longest first and keeps every branch', () {
+  test('an export lists its conversations most recently used first and keeps every branch', () {
     expect(isDeepSeekExport(zip), isTrue);
     final list = listDeepSeekExport(zip);
     expect([for (final s in list) (s.id, s.title, s.messageCount)], [('long', '小满', 7), ('short', '闲聊', 2)]);
@@ -53,6 +53,116 @@ void main() {
       ['换个话题吧'],
     );
     expect(session.messages.singleWhere((m) => m.id == 8).parentId, 6);
+  });
+
+  test('a conversation used later comes first even when it is shorter', () {
+    final newer = '${directory.path}/newer.zip';
+    File(newer).writeAsBytesSync(
+      _export(
+        {
+          'short': _session('闲聊', current: 2, [
+            _message(1, null, 'USER', [_text('REQUEST', '今天几号')]),
+            _message(2, 1, 'ASSISTANT', [_text('RESPONSE', '十六号')]),
+          ]),
+          'long': _session('小满', current: 2, [
+            _message(1, null, 'USER', [_text('REQUEST', '你以后叫小满')]),
+            _message(2, 1, 'ASSISTANT', [_text('RESPONSE', '好，我是小满')]),
+          ]),
+        },
+        updated: {
+          'short': '2026-11-20T00:00:00.000000000Z',
+          'long': '2026-11-10T00:00:00.000000000Z',
+        },
+      ),
+    );
+    expect([for (final s in listDeepSeekExport(newer)) s.id], ['short', 'long']);
+  });
+
+  test('a bundle keeps the raw conversation and its images for the Host importer', () {
+    final archive = Archive();
+    void add(String name, List<int> bytes) => archive.addFile(ArchiveFile.bytes(name, bytes));
+    add('manifest.json', utf8.encode(jsonEncode({'export_format_version': 3})));
+    add(
+      'chat_session_index.json',
+      utf8.encode(jsonEncode([
+        {'id': 'long', 'inserted_at': '2026-11-01T00:00:00Z', 'updated_at': '2026-11-15T00:00:00.000000000Z'},
+      ])),
+    );
+    add(
+      'chat_sessions/long.json',
+      utf8.encode(jsonEncode({
+        'id': 'long',
+        'title': '小满',
+        'inserted_at': '2026-11-01T00:00:00Z',
+        'current_message_id': 1,
+        'messages': [
+          _message(1, null, 'USER', [
+            _text('REQUEST', '看图'),
+            {
+              'type': 'FILE',
+              'files': [
+                {
+                  'id': '11111111-1111-1111-1111-111111111111',
+                  'file_name': '图.png',
+                  'file_size': 3,
+                  'is_image': true,
+                  'export_path': 'chat_sessions/long_files/11111111-1111-1111-1111-111111111111_图.png',
+                },
+              ],
+            },
+          ]),
+        ],
+      })),
+    );
+    add('chat_sessions/long_files/11111111-1111-1111-1111-111111111111_图.png', [1, 2, 3]);
+    final bundlePath = '${directory.path}/bundle.zip';
+    File(bundlePath).writeAsBytesSync(ZipEncoder().encode(archive));
+
+    final bundle = readDeepSeekSessionBundles(bundlePath, ['long']).single;
+    expect(bundle.conversation['title'], '小满');
+    expect(bundle.images.single.path, 'chat_sessions/long_files/11111111-1111-1111-1111-111111111111_图.png');
+    expect(bundle.images.single.name, '图.png');
+    expect(bundle.images.single.mediaType, 'image/png');
+    expect(bundle.images.single.data, [1, 2, 3]);
+  });
+
+  test('only images on the selected branch are carried', () {
+    final archive = Archive();
+    void add(String name, List<int> bytes) => archive.addFile(ArchiveFile.bytes(name, bytes));
+    add('manifest.json', utf8.encode(jsonEncode({'export_format_version': 3})));
+    add('chat_session_index.json', utf8.encode(jsonEncode([
+      {'id': 'branch', 'inserted_at': '2026-11-01T00:00:00Z', 'updated_at': '2026-11-15T00:00:00.000000000Z'},
+    ])));
+    Map<String, Object?> image(String id, String name) => {
+      'type': 'FILE',
+      'files': [
+        {
+          'id': id,
+          'file_name': name,
+          'file_size': 3,
+          'is_image': true,
+          'export_path': 'chat_sessions/branch_files/$id$name',
+        },
+      ],
+    };
+    add(
+      'chat_sessions/branch.json',
+      utf8.encode(jsonEncode(_session('分支', [
+        _message(1, null, 'USER', [_text('REQUEST', '开头')]),
+        _message(2, 1, 'ASSISTANT', [_text('RESPONSE', '好')]),
+        _message(3, 2, 'USER', [_text('REQUEST', '旧分支'), image('aaaa1111-1111-1111-1111-111111111111', '_old.png')]),
+        _message(4, 3, 'ASSISTANT', [_text('RESPONSE', '旧回复')]),
+        _message(5, 2, 'USER', [_text('REQUEST', '当前分支'), image('bbbb2222-2222-2222-2222-222222222222', '_new.png')]),
+        _message(6, 5, 'ASSISTANT', [_text('RESPONSE', '新回复')]),
+      ], current: 6))),
+    );
+    add('chat_sessions/branch_files/aaaa1111-1111-1111-1111-111111111111_old.png', [1, 1, 1]);
+    add('chat_sessions/branch_files/bbbb2222-2222-2222-2222-222222222222_new.png', [2, 2, 2]);
+    final path = '${directory.path}/branch.zip';
+    File(path).writeAsBytesSync(ZipEncoder().encode(archive));
+
+    final bundle = readDeepSeekSessionBundles(path, ['branch']).single;
+    expect(bundle.images.map((image) => image.name), ['new.png']);
   });
 
   test('another zip is not an export', () {
@@ -114,13 +224,17 @@ class _Model extends TavernModelClient {
   }
 }
 
-List<int> _export(Map<String, Map<String, Object?>> sessions) {
+List<int> _export(Map<String, Map<String, Object?>> sessions, {Map<String, String> updated = const {}}) {
   final archive = Archive();
   void add(String name, Object? json) => archive.addFile(ArchiveFile.bytes(name, utf8.encode(jsonEncode(json))));
   add('manifest.json', {'export_format_version': 3});
   add('chat_session_index.json', [
     for (final id in sessions.keys)
-      {'id': id, 'inserted_at': '2026-11-01T00:00:00Z', 'updated_at': '2026-11-15T00:00:00.000000000Z'},
+      {
+        'id': id,
+        'inserted_at': '2026-11-01T00:00:00Z',
+        'updated_at': updated[id] ?? '2026-11-15T00:00:00.000000000Z',
+      },
   ]);
   for (final MapEntry(key: id, value: session) in sessions.entries) {
     add('chat_sessions/$id.json', {'id': id, ...session});

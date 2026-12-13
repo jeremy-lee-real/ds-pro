@@ -75,7 +75,7 @@ async function run(env: Env, request: Request) {
 describe('download buttons', () => {
   it('count the click, then redirect to the route', async () => {
     const { env, downloads } = await setup();
-    const expected = { cn: `${CN}${VERSION}/${APK}`, global: `/download/${VERSION}/${APK}`, github: `https://github.com/ccch1mneyyy/dsh-go/releases/download/v${VERSION}/${APK}` };
+    const expected = { cn: `${CN}${VERSION}/${APK}`, global: `/download/${VERSION}/${APK}`, github: `https://github.com/jeremy-lee-real/ds-pro/releases/download/v${VERSION}/${APK}` };
     for (const [via, location] of Object.entries(expected)) {
       const res = await run(env, req(`/download/get?via=${via}&v=${VERSION}`, { country: 'CN' }));
       expect(res.status, via).toBe(302);
@@ -413,7 +413,7 @@ describe('without Analytics Engine', () => {
     const { env, salts } = await setup({ DOWNLOADS: undefined, CHECKS: undefined, USAGE: undefined });
     const button = await run(env, req(`/download/get?via=github&v=${VERSION}`));
     expect(button.status).toBe(302);
-    expect(button.headers.get('Location')).toBe(`https://github.com/ccch1mneyyy/dsh-go/releases/download/v${VERSION}/${APK}`);
+    expect(button.headers.get('Location')).toBe(`https://github.com/jeremy-lee-real/ds-pro/releases/download/v${VERSION}/${APK}`);
     const feed = await run(env, req('/beta/update.json', { headers: { Authorization: `Bearer ${TOKEN}` } }));
     expect(feed.status).toBe(200);
     expect((await run(env, req('/download'))).status).toBe(200);

@@ -181,7 +181,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         "tawcEngineEnabled" to tawcEngine().enabled,
         "tawcEngineAvailable" to (tawcEngineUnavailable() == null),
         "tawcEngineActive" to (process?.executionMode == "tawcroot"),
-        "tawcRecoveryAvailable" to (failure?.prootCompatibilityFailure == true && !currentModeSafe() &&
+        "tawcRecoveryAvailable" to ((failure?.prootCompatibilityFailure == true || failure?.kind == FailureKind.TAWC_INCOMPATIBLE) && !currentModeSafe() &&
             tawcEngine().saved != true && tawcEngineUnavailable() == null),
         "currentExecutionMode" to process?.executionMode,
         "prootNoSeccomp" to prootNoSeccomp,
@@ -697,9 +697,10 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                     if (gen != runGen) return@execute
                     process = null
                     PhoneControl.get(app).onEngineStopped()
-                    if (launched?.tawc == true && stopGen < gen && !resetting) {
-                        // A tawcroot start that threw: the same fallback as onExit's, unless
-                        // onExit (through awaitExit) already took it.
+                    if (launched?.tawcStartFailed == true && stopGen < gen && !resetting) {
+                        // The tawcroot process itself failed after spawning. Local
+                        // preparation errors (overlay, pid file, port) stay ordinary
+                        // startup failures and must not disable tawcroot.
                         val runtime = manifest.runtimeVersion
                         if (prefs.getString(K_TAWC_FAILED, null) != runtime) {
                             prefs.edit().putString(K_TAWC_FAILED, runtime).apply()
@@ -1195,6 +1196,20 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 return
             }
             val tail = synchronized(runTail) { runTail.toList() }
+            // tawcroot was ready, then died on a shim/loader/syscall signature:
+            // this runtime's tawcroot path is incompatible. Remember it, do not
+            // count a strike, and come up on PRoot once.
+            if (source.tawc && !expected && stopGen < runGen &&
+                CrashClassifier.isTawcRuntimeFailure(code, readyAt, tail)
+            ) {
+                prefs.edit().putString(K_TAWC_FAILED, manifest.runtimeVersion).apply()
+                source.launchDiagnostics.failed("tawcRuntimeCrash")
+                log("[dsh-app] tawcroot crashed after startup (exit $code); starting again with compatible launch", "system")
+                error = null
+                setPhase(Phase.STARTING)
+                restartNow("with compatible launch")
+                return
+            }
             // HarmonyOS + DroiTong: PRoot's seccomp accelerator is not usable inside some
             // Android compatibility containers. Retry the same runtime with pure ptrace
             // before treating the environment as unsupported.
@@ -1218,7 +1233,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 // more than PRoot's seccomp accelerator. Keep the real failure evidence.
                 log("[dsh-app] PRoot still fails with seccomp disabled; this container does not support the local runtime", "system")
             }
-            var f = CrashClassifier.classify(code, readyAt, SystemClock.elapsedRealtime(), System.currentTimeMillis(), tail, runSafe, source.direct)
+            var f = CrashClassifier.classify(code, readyAt, SystemClock.elapsedRealtime(), System.currentTimeMillis(), tail, runSafe, source.direct, source.tawc)
             val startupError = source.startupError
             // A token deadline must not hide crash evidence already in the tail (#75); a silent
             // loader or a STOP that followed still ends as a plain startup failure.
@@ -1351,6 +1366,9 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         private const val LATEST_FAILURE_LOG = "failure-latest.log"
 
         @Volatile private var instance: RuntimeController? = null
+
+        /** Current phase without instantiating the controller (null when never created yet). */
+        fun peekPhase(): Phase? = instance?.phase
 
         fun get(context: Context): RuntimeController =
             instance ?: synchronized(this) {

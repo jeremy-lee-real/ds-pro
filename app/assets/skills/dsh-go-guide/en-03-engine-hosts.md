@@ -86,7 +86,7 @@ Open the chat list and tap the current host's name at the bottom to open **Switc
 Tap the icon to the left of the host name for details: remote hosts show their name, connection status and current network path, with an on-demand latency measurement where supported. For this phone, it opens **Local engine**. The host name and dropdown arrow still switch hosts.
 
 <!-- nav: remoteSwitchHost,remoteManageHosts -->
-`Switch host › Manage remote hosts` · [Open](dshgo://open/remote)
+`Switch host › Manage remote hosts`
 
 It's in Settings too:
 

@@ -23,5 +23,15 @@
   "performanceRefreshHintOhos": "Auto: fastest while things move, handed back when still; Max: always fastest, more battery and heat; System: asks for nothing extra.",
   "performanceFrameCache": "Frame cache",
   "performanceFrameCacheHint": "Smoother, with slightly more touch delay",
-  "searchKwRefreshRate": "refresh rate high refresh 120Hz 90Hz smooth"
+  "searchKwRefreshRate": "refresh rate high refresh 120Hz 90Hz smooth",
+  "performanceMotionDetails": "Motion details",
+  "performanceMotionDetailsHint": "Tune progressive blur, shimmer, and text reveal",
+  "performanceProgressiveBlur": "Progressive edge blur",
+  "performanceProgressiveBlurHint": "Soften content fading under top and bottom bars",
+  "performanceTextShimmer": "Thinking text shimmer",
+  "performanceTextShimmerHint": "Subtle sheen across thinking and active status labels",
+  "performanceTextScramble": "Text scramble reveal",
+  "performanceTextScrambleHint": "Decode-style character transition on status and title changes",
+  "performanceDynamicToolbar": "Dynamic toolbar motion",
+  "performanceDynamicToolbarHint": "Spring transitions when toolbars expand and settle"
 }

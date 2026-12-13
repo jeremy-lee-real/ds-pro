@@ -14,6 +14,7 @@ import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/connection_state.dart';
 import '../../state/features_state.dart';
+import '../../state/new_chat_modes.dart';
 import '../../state/preset_editor_state.dart';
 import '../common/app_dialog.dart';
 import '../common/app_sheet.dart';
@@ -238,7 +239,7 @@ class AgentPresetsPage extends ConsumerWidget {
         else ...[
           ListPageCard(
             children: [
-              for (final (i, preset) in list.indexed)
+              for (final (i, preset) in list.where((preset) => !companionPresetIds.contains(preset.id)).indexed)
                 FadeSlideIn(
                   index: i,
                   child: ListPageRow(

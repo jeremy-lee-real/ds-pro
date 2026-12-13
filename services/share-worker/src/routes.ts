@@ -25,7 +25,7 @@ export interface Route {
 }
 
 /** The public repository the GitHub route points at (docs/release.md). */
-export const GITHUB_REPO = 'ccch1mneyyy/dsh-go';
+export const GITHUB_REPO = 'jeremy-lee-real/ds-pro';
 
 /** `<base>/` of a bucket's public URL, or null when it isn't configured (or isn't https). */
 function baseUrl(value: string | undefined): string | null {

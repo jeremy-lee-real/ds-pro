@@ -26,9 +26,11 @@ class BuildApkRuntimeTest(unittest.TestCase):
         self.root = Path(temporary.name)
         (self.root / "tooling").mkdir()
         (self.root / "app").mkdir()
-        for name in ("build-apk.sh", "build_number.py", "check_runtime_bundle.py"):
+        for name in ("build-apk.sh", "build_number.py", "check_runtime_bundle.py", "check_app_version.py"):
             shutil.copy2(ROOT / "tooling" / name, self.root / "tooling" / name)
         (self.root / "app/pubspec.yaml").write_text("version: 1.0.0+1\n")
+        (self.root / "runtime/patches").mkdir(parents=True)
+        (self.root / "runtime/patches/pins.json").write_text(json.dumps({"targetSets": {"android": ["fixture.diff"]}}))
         # Stand-in for runtime/tawcroot/build.py: TAWCROOT_EXIT decides whether it "builds".
         tawcroot = self.root / "runtime/tawcroot"
         tawcroot.mkdir(parents=True)
@@ -49,7 +51,7 @@ class BuildApkRuntimeTest(unittest.TestCase):
         tools = self.root / "bin"
         tools.mkdir()
         flutter = tools / "flutter"
-        flutter.write_text(f"#!{sys.executable}\n" + '''import json, os, pathlib, sys
+        flutter.write_text(f"#!{sys.executable}\n" + '''import json, os, pathlib, sys, zipfile
 args = sys.argv[1:]
 with open(os.environ['RUNTIME_GATE_TEST_CALLS'], 'a') as out:
     out.write(json.dumps(args) + '\\n')
@@ -59,7 +61,9 @@ flavor = args[args.index('--flavor') + 1]
 mode = next((arg[2:] for arg in reversed(args) if arg in ('--release', '--debug', '--profile')), 'release')
 apk = pathlib.Path('build/app/outputs/flutter-apk') / f'app-{flavor}-{mode}.apk'
 apk.parent.mkdir(parents=True, exist_ok=True)
-apk.write_bytes(b'fake APK: shell flow only')
+abi = 'arm64-v8a' if flavor == 'arm64' else 'x86_64'
+with zipfile.ZipFile(apk, 'w') as archive:
+    archive.writestr('lib/' + abi + '/libapp.so', b'fake APK 1.0.0+10251234')
 ''')
         flutter.chmod(0o755)
         aapt = tools / "aapt2"
@@ -162,7 +166,7 @@ apk.write_bytes(b'fake APK: shell flow only')
             payload = f"fixture {abi} {name}".encode()
             (jni / name).write_bytes(payload)
             records[name] = {"bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
-        data = {"schema": schema, "abi": abi, "jniLibs": records}
+        data = {"schema": schema, "abi": abi, "dshPatches": ["fixture.diff"], "jniLibs": records}
         archives = {}
         for kind in (("rootfs",) if schema == 1 else ("base", "engine")):
             payload = f"fixture {abi} {kind} archive".encode()
@@ -217,6 +221,12 @@ apk.write_bytes(b'fake APK: shell flow only')
         result = self.run_script()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("proguard-rules.pro", result.stderr)
+
+    def test_runtime_patch_set_must_equal_pins(self):
+        path, data = self.make_bundle("arm64", 1)
+        data["dshPatches"] = []
+        path.write_text(json.dumps(data))
+        self.assert_blocked(self.run_script(), "dshPatches")
 
     def test_each_archive_is_required(self):
         for schema, kind in ((1, "rootfs"), (2, "base"), (2, "engine")):
@@ -297,11 +307,16 @@ apk.write_bytes(b'fake APK: shell flow only')
         token.write_text("dshc_fixture\n")
         token.chmod(0o600)
         self.env["DSH_BETA_TOKEN_FILE"] = str(token)
-        for args in (("--no-star",), ("--side",), ("--beta",), ("--debug",)):
+        for args in (("--no-star",), ("--side",), ("--debug",)):
             with self.subTest(args=args):
                 result = self.run_script(*args)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertNotIn(star, self.calls()[0])
+
+    def test_beta_option_is_not_a_ds_pro_channel(self):
+        result = self.run_script("--beta")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no beta update channel", result.stderr)
 
     def test_leading_zero_build_number_uses_one_decimal_value(self):
         result = self.run_script("--debug", "-n", "00010251234")

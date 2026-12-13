@@ -30,6 +30,7 @@ import '../about_page.dart';
 import '../appearance/appearance_page.dart';
 import '../background_guide_page.dart';
 import '../diagnostics_page.dart';
+import '../deepseek_import_page.dart';
 import '../global_usage_page.dart';
 import '../interface_page.dart';
 import '../local_backup_page.dart';
@@ -79,6 +80,7 @@ Widget settingsPage(SettingsPageId id, {String? sessionId}) => switch (id) {
   SettingsPageId.thanks => const ThanksPage(),
   SettingsPageId.usageOverview => const GlobalUsagePage(),
   SettingsPageId.localBackup => const LocalBackupPage(),
+  SettingsPageId.importDeepSeek => const DeepSeekImportPage(),
   SettingsPageId.petsCustom => const PetCustomPage(),
   SettingsPageId.cheapApi => const CheapApiPage(),
   SettingsPageId.models => const ProvidersPage(),

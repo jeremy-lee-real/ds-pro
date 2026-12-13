@@ -17,9 +17,9 @@ import 'support.dart';
 
 const _m1 = UpdateMirror(id: 'm1', label: 'mirror-one.example', prefix: 'https://mirror-one.example/');
 const _sources = UpdateSources(mirrors: [UpdateMirror.github, _m1]);
-const _api = 'https://api.github.com/repos/ccch1mneyyy/dsh-go/releases/latest';
-const _manifest = 'https://github.com/ccch1mneyyy/dsh-go/releases/latest/download/update.json';
-const _apkUrl = 'https://github.com/ccch1mneyyy/dsh-go/releases/download/v1.2.0/dsh-go-1.2.0-arm64.apk';
+const _api = 'https://api.github.com/repos/jeremy-lee-real/ds-pro/releases/latest';
+const _manifest = 'https://github.com/jeremy-lee-real/ds-pro/releases/latest/download/update.json';
+const _apkUrl = 'https://github.com/jeremy-lee-real/ds-pro/releases/download/v1.2.0/dsh-go-1.2.0-arm64.apk';
 
 final _apk = utf8.encode('PK pretend this is DSH 1.2.0 for arm64');
 
@@ -139,16 +139,17 @@ void main() {
       expect(state.check, UpdateCheckPhase.available);
       expect(state.latest!.version.name, '1.2.0');
       expect(state.asset!.name, 'dsh-go-1.2.0-arm64.apk');
-      expect(http.urls, [_manifest, m1]);
+      expect(http.urls, [_manifest, _api, m1, 'https://mirror-one.example/$_api']);
 
+      final asked = http.requests.length;
       now = now.add(const Duration(hours: 5));
       expect(await controller.autoCheckIfDue(), isFalse);
-      expect(http.requests, hasLength(2), reason: 'throttled');
+      expect(http.requests, hasLength(asked), reason: 'throttled');
 
       now = now.add(const Duration(hours: 20));
       http.requests.clear();
       expect(await controller.autoCheckIfDue(), isTrue);
-      expect(http.urls, [m1], reason: 'starts where it worked last time');
+      expect(http.urls[1], m1, reason: 'starts where it worked last time');
     });
 
     test('a build without the APK installer (HarmonyOS) never checks or offers', () async {
@@ -302,6 +303,24 @@ void main() {
       expect(c.read(appUpdateProvider).task, UpdateTaskPhase.ready);
     });
 
+    test('a 1.3.x update_mirror=github does not disable the fastest-source probe', () async {
+      SharedPreferences.setMockInitialValues({'update_mirror': 'github'});
+      http.routes[_manifest] = (_, _) => textResponse(jsonEncode(_release()));
+      http.routes[_apkUrl] = fileRoute(_apk);
+      http.routes['https://mirror-one.example/$_apkUrl'] = fileRoute(_apk);
+      final c = container();
+      final controller = await ready(c);
+      await controller.check();
+      http.requests.clear();
+      await controller.startDownload();
+      // The probe asks both candidates before any full download starts.
+      expect(
+        http.urls.take(2),
+        containsAll([_apkUrl, 'https://mirror-one.example/$_apkUrl']),
+      );
+      expect(http.requests.take(2).every((r) => r.$2['range'] == 'bytes=0-0'), isTrue);
+    });
+
     test('checksum mismatch everywhere → failed, nothing to install', () async {
       http.routes[_manifest] = (_, _) => textResponse(jsonEncode(_release(sha: 'f' * 64)));
       http.routes[_apkUrl] = fileRoute(_apk);
@@ -390,7 +409,12 @@ void main() {
       http.requests.clear();
       await controller.startDownload();
       expect(c.read(appUpdateProvider).task, UpdateTaskPhase.ready);
-      expect(http.urls.where((u) => u.endsWith('.apk')), isEmpty);
+      // Only the one-byte mirror probes may touch an APK URL; the cached file
+      // itself is reused without a full download.
+      expect(
+        http.requests.where((r) => r.$1.toString().endsWith('.apk') && r.$2['range'] != 'bytes=0-0'),
+        isEmpty,
+      );
     });
 
     test('a system dialog that closes without reporting frees the install after a grace period', () async {

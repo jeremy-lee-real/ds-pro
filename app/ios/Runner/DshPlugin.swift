@@ -44,6 +44,7 @@ final class DshPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
       IOSCompanionWidget(messenger: messenger),
       LauncherIconChannel(messenger: messenger),
       PerformanceChannel(messenger: messenger),
+      FeelChannel(messenger: messenger),
       DiagnosticsChannel(messenger: messenger),
       UsageChannel(messenger: messenger),
       LaunchChannel(messenger: messenger),
@@ -413,7 +414,7 @@ private struct LocalEngineFiles {
   /// carry engine-visible absolute paths and epoch milliseconds, as Dart expects.
   func outputs(depth: Int) -> [[String: Any]] {
     guard let root = canonical(guestRoot.path) else { return [] }
-    let expected = root + "/root/workspace/DSH-Go"
+    let expected = root + "/root/workspace/DS Pro"
     guard canonical(expected) == expected else { return [] }
     let manager = FileManager.default
     let maxDepth = min(max(depth, 1), 8)

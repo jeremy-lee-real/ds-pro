@@ -111,6 +111,7 @@ String agentPresetName(AgentPresetInfo preset) =>
       'ptc' => appL10n.featuresPresetPtc,
       'minimal' => appL10n.featuresPresetMinimal,
       'cordis' => appL10n.featuresPresetCreator,
+      'chat' => appL10n.featuresPresetChat,
       _ => null,
     } ??
     (preset.name?.trim().isNotEmpty ?? false ? preset.name!.trim() : preset.id);
@@ -122,6 +123,7 @@ String? agentPresetDescription(AgentPresetInfo preset) =>
       'ptc' => appL10n.featuresPresetPtcDescription,
       'minimal' => appL10n.featuresPresetMinimalDescription,
       'cordis' => appL10n.featuresPresetCreatorDescription,
+      'chat' => appL10n.featuresPresetChatDescription,
       _ => null,
     } ??
     preset.description;

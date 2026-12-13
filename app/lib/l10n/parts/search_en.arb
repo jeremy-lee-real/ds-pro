@@ -26,6 +26,7 @@
   "searchKwThanks": "thanks,acknowledgements,credits,source,upstream,licence,license,AGPL,dsh go,author",
   "searchKwUsageOverview": "usage,spend,cost,tokens,stats,bill,how much",
   "searchKwBackup": "backup,restore,export chats,import chats,new phone,archive",
+  "searchKwImport": "import,read chat history,DeepSeek chats,website export,zip,account",
   "searchKwPetsCustom": "custom pet,make a pet,draw a pet,pet pack,commission,QQ",
   "searchKwCheapApi": "cheap api,cheaper,proxy,third-party provider,budget model,QQ",
   "searchKwModels": "model providers,providers,provider,switch model,OpenRouter,ChatGPT,Claude",
@@ -130,5 +131,11 @@
   "searchKwWebBusySend": "send,queue,while AI works",
   "searchKwPluginsMarket": "plugin market,install plugins,marketplace",
   "searchKwUsageStats": "statistics,stats,usage data,analytics,telemetry,anonymous,privacy,data",
-  "searchKwQuickPanel": "swipe,left swipe,shortcuts,gesture,quick panel,quick access"
+  "searchKwQuickPanel": "swipe,left swipe,shortcuts,gesture,quick panel,quick access",
+  "searchKwMotionDetails": "motion details,progressive blur,shimmer,scramble,toolbar",
+  "searchKwWorkspaceShare": "workspace sharing,SAF,DocumentsProvider,folder,MT Manager,external access",
+  "searchKwRootMaintenance": "rootfs,maintenance mode,repair,libc,SAF,lock startup,chroot",
+  "searchKwOpenDocumentsUi": "file manager,mount,SAF,Material Files,MT Manager,DocumentsUI",
+  "searchNeedsSlimShown": "Put away in Simple mode",
+  "searchKwSlimMode": "simple,simplify,hide,declutter,too many features,bloat,companion,room,tavern,pet,whale island,community,forum"
 }

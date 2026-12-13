@@ -3215,7 +3215,7 @@ abstract class L10n {
   /// No description provided for @androidShellAuthorizeHint.
   ///
   /// In zh, this message translates to:
-  /// **'先安装并启动 Shizuku，再点此按钮允许 dsh-Go。打开本页或刷新不会申请授权。'**
+  /// **'先安装并启动 Shizuku，再点此按钮允许 DS Pro。打开本页或刷新不会申请授权。'**
   String get androidShellAuthorizeHint;
 
   /// No description provided for @androidShellStatus.
@@ -7103,19 +7103,19 @@ abstract class L10n {
   /// No description provided for @chatRegeneratedInNewChat.
   ///
   /// In zh, this message translates to:
-  /// **'已在新对话中重新回答'**
+  /// **'正在重新回答'**
   String get chatRegeneratedInNewChat;
 
   /// No description provided for @chatOpenedInNewChatReattach.
   ///
   /// In zh, this message translates to:
-  /// **'已在新对话中打开，附件需重新添加'**
+  /// **'发送后保留为新版本，附件需重新添加'**
   String get chatOpenedInNewChatReattach;
 
   /// No description provided for @chatOpenedInNewChat.
   ///
   /// In zh, this message translates to:
-  /// **'已在新对话中打开'**
+  /// **'正在编辑，发送后保留为新版本'**
   String get chatOpenedInNewChat;
 
   /// No description provided for @chatForkQueuedLeft.
@@ -7943,7 +7943,7 @@ abstract class L10n {
   /// No description provided for @chatDownloadsFolderHint.
   ///
   /// In zh, this message translates to:
-  /// **'下载/DSH-Go 文件夹'**
+  /// **'下载/DS Pro 文件夹'**
   String get chatDownloadsFolderHint;
 
   /// No description provided for @chatSavedToDownloadsPath.
@@ -8405,7 +8405,7 @@ abstract class L10n {
   /// No description provided for @chatRegenerateHint.
   ///
   /// In zh, this message translates to:
-  /// **'在新对话中重新生成，原对话不变'**
+  /// **'保留原回答，在同一对话里切换版本'**
   String get chatRegenerateHint;
 
   /// No description provided for @chatBranchHint.
@@ -8417,7 +8417,7 @@ abstract class L10n {
   /// No description provided for @chatEditResendHint.
   ///
   /// In zh, this message translates to:
-  /// **'在新对话中改写，图片和文件需重新添加；原对话不变'**
+  /// **'在输入框修改，重发后可切换版本；附件需重新添加'**
   String get chatEditResendHint;
 
   /// No description provided for @chatSaveToPhotos.
@@ -8869,6 +8869,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'{count} 个后台任务'**
   String chatHeaderJobs(int count);
+
+  /// No description provided for @chatPreviousReplyVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一版回答'**
+  String get chatPreviousReplyVersion;
+
+  /// No description provided for @chatNextReplyVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一版回答'**
+  String get chatNextReplyVersion;
 
   /// No description provided for @commonCancel.
   ///
@@ -10073,7 +10085,7 @@ abstract class L10n {
   /// No description provided for @companionMemoryUnsupportedHint.
   ///
   /// In zh, this message translates to:
-  /// **'经 DSH Remote 中继连接时用不了，或者这台主机的 dsh-go 桥接比较旧。'**
+  /// **'经 DSH Remote 中继连接时用不了，或者这台主机的 DS Pro 桥接比较旧。'**
   String get companionMemoryUnsupportedHint;
 
   /// No description provided for @companionMemoryLoadFailed.
@@ -16728,6 +16740,12 @@ abstract class L10n {
   /// **'创造模式'**
   String get featuresPresetCreator;
 
+  /// No description provided for @featuresPresetChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'聊天模式'**
+  String get featuresPresetChat;
+
   /// No description provided for @featuresPresetStandardDescription.
   ///
   /// In zh, this message translates to:
@@ -16751,6 +16769,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'让 Agent 写插件，定制 DSH 本身'**
   String get featuresPresetCreatorDescription;
+
+  /// No description provided for @featuresPresetChatDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'接近 DeepSeek 官网的对话体验：会思考、联网搜索，不读写文件、不运行命令'**
+  String get featuresPresetChatDescription;
 
   /// No description provided for @featuresHostUnreachable.
   ///
@@ -18459,7 +18483,7 @@ abstract class L10n {
   /// No description provided for @featuresExportDownloadsHint.
   ///
   /// In zh, this message translates to:
-  /// **'存进 下载/DSH-Go'**
+  /// **'存进 下载/DS Pro'**
   String get featuresExportDownloadsHint;
 
   /// No description provided for @featuresExportContents.
@@ -22215,7 +22239,7 @@ abstract class L10n {
   /// No description provided for @localEnvChooseUseTitle.
   ///
   /// In zh, this message translates to:
-  /// **'想怎么用 dsh-Go？'**
+  /// **'想怎么用 DS Pro？'**
   String get localEnvChooseUseTitle;
 
   /// No description provided for @localEnvTavernTitle.
@@ -23820,6 +23844,66 @@ abstract class L10n {
   /// **'刷新率 高刷 120Hz 90Hz 流畅'**
   String get searchKwRefreshRate;
 
+  /// No description provided for @performanceMotionDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'动效细节'**
+  String get performanceMotionDetails;
+
+  /// No description provided for @performanceMotionDetailsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'按需开启渐进模糊、扫光与文字出场'**
+  String get performanceMotionDetailsHint;
+
+  /// No description provided for @performanceProgressiveBlur.
+  ///
+  /// In zh, this message translates to:
+  /// **'渐进边缘模糊'**
+  String get performanceProgressiveBlur;
+
+  /// No description provided for @performanceProgressiveBlurHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'顶栏与底栏下方柔和过渡模糊'**
+  String get performanceProgressiveBlurHint;
+
+  /// No description provided for @performanceTextShimmer.
+  ///
+  /// In zh, this message translates to:
+  /// **'思考文字扫光'**
+  String get performanceTextShimmer;
+
+  /// No description provided for @performanceTextShimmerHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'思考与执行状态文字轻柔扫光'**
+  String get performanceTextShimmerHint;
+
+  /// No description provided for @performanceTextScramble.
+  ///
+  /// In zh, this message translates to:
+  /// **'文字乱序出场'**
+  String get performanceTextScramble;
+
+  /// No description provided for @performanceTextScrambleHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'标题与状态切换时字符轻度解码过渡'**
+  String get performanceTextScrambleHint;
+
+  /// No description provided for @performanceDynamicToolbar.
+  ///
+  /// In zh, this message translates to:
+  /// **'弹出工具栏动效'**
+  String get performanceDynamicToolbar;
+
+  /// No description provided for @performanceDynamicToolbarHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'工具栏展开与回落使用弹簧过渡'**
+  String get performanceDynamicToolbarHint;
+
   /// No description provided for @petActionSending.
   ///
   /// In zh, this message translates to:
@@ -23919,7 +24003,7 @@ abstract class L10n {
   /// No description provided for @phoneDiagnosticsSaveHint.
   ///
   /// In zh, this message translates to:
-  /// **'存进 下载/DSH-Go'**
+  /// **'存进 下载/DS Pro'**
   String get phoneDiagnosticsSaveHint;
 
   /// No description provided for @phoneDiagnosticsNote.
@@ -26913,7 +26997,7 @@ abstract class L10n {
   /// No description provided for @phoneSelfCheckSaved.
   ///
   /// In zh, this message translates to:
-  /// **'报告已存入下载/DSH-Go。'**
+  /// **'报告已存入下载/DS Pro。'**
   String get phoneSelfCheckSaved;
 
   /// No description provided for @phoneSelfCheckSaveFailed.
@@ -35496,6 +35580,12 @@ abstract class L10n {
   /// **'备份,恢复,导出对话,导入对话,换手机,存档'**
   String get searchKwBackup;
 
+  /// No description provided for @searchKwImport.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入,读取历史对话,DeepSeek对话,官网导出,zip,账号'**
+  String get searchKwImport;
+
   /// No description provided for @searchKwPetsCustom.
   ///
   /// In zh, this message translates to:
@@ -36084,6 +36174,42 @@ abstract class L10n {
   /// **'左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口'**
   String get searchKwQuickPanel;
 
+  /// No description provided for @searchKwMotionDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'动效细节,渐进模糊,扫光,乱序,工具栏'**
+  String get searchKwMotionDetails;
+
+  /// No description provided for @searchKwWorkspaceShare.
+  ///
+  /// In zh, this message translates to:
+  /// **'工作区共享,SAF,文件夹,MT管理器,目录共享,外部访问,workspace'**
+  String get searchKwWorkspaceShare;
+
+  /// No description provided for @searchKwRootMaintenance.
+  ///
+  /// In zh, this message translates to:
+  /// **'根目录,维护模式,rootfs,修库,libc,SAF,抢修,锁定启动'**
+  String get searchKwRootMaintenance;
+
+  /// No description provided for @searchKwOpenDocumentsUi.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件管理器,挂载,SAF,Material Files,MT管理器,查看目录'**
+  String get searchKwOpenDocumentsUi;
+
+  /// No description provided for @searchNeedsSlimShown.
+  ///
+  /// In zh, this message translates to:
+  /// **'已在精简模式里收起'**
+  String get searchNeedsSlimShown;
+
+  /// No description provided for @searchKwSlimMode.
+  ///
+  /// In zh, this message translates to:
+  /// **'精简,简洁,收起,隐藏,功能太多,臃肿,伙伴,小屋,酒馆,桌宠,宠物,鲸屿,社区,论坛'**
+  String get searchKwSlimMode;
+
   /// No description provided for @selfUpdateTransport.
   ///
   /// In zh, this message translates to:
@@ -36419,6 +36545,246 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'删除手机上的这条备份及其恢复记录？不会删除主机上的对话。'**
   String get backupDeleteConfirm;
+
+  /// No description provided for @importEntryTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入'**
+  String get importEntryTitle;
+
+  /// No description provided for @importDeepSeekTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入 DeepSeek 对话'**
+  String get importDeepSeekTitle;
+
+  /// No description provided for @importDeepSeekPageSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'把 DeepSeek 官网的历史对话接回 DS Pro：存进本机对话，或接回酒馆继续聊。'**
+  String get importDeepSeekPageSubtitle;
+
+  /// No description provided for @importDeepSeekModeSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入方式'**
+  String get importDeepSeekModeSection;
+
+  /// No description provided for @importDeepSeekLocalSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入到本机对话'**
+  String get importDeepSeekLocalSection;
+
+  /// No description provided for @importDeepSeekLocalSectionFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'按 DeepSeek 官网当前分支、思考、联网搜索和附件还原成普通对话。'**
+  String get importDeepSeekLocalSectionFooter;
+
+  /// No description provided for @importDeepSeekLocalAccountHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'从当前账号导出，直接存进本机对话'**
+  String get importDeepSeekLocalAccountHint;
+
+  /// No description provided for @importDeepSeekLocalFileHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择从 DeepSeek 官网「导出所有历史对话」下载的 ZIP'**
+  String get importDeepSeekLocalFileHint;
+
+  /// No description provided for @importDeepSeekLocalWorkspace.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入到'**
+  String get importDeepSeekLocalWorkspace;
+
+  /// No description provided for @importDeepSeekLocalWorkspaceHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'新对话会出现在这个工作区'**
+  String get importDeepSeekLocalWorkspaceHint;
+
+  /// No description provided for @importDeepSeekLocalNoWorkspace.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有工作区'**
+  String get importDeepSeekLocalNoWorkspace;
+
+  /// No description provided for @importDeepSeekLocalCreateWorkspace.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建默认工作区'**
+  String get importDeepSeekLocalCreateWorkspace;
+
+  /// No description provided for @importDeepSeekLocalCreateWorkspaceFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'工作区没有创建成功。'**
+  String get importDeepSeekLocalCreateWorkspaceFailed;
+
+  /// No description provided for @importDeepSeekLocalWorkspaceLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在读取工作区…'**
+  String get importDeepSeekLocalWorkspaceLoading;
+
+  /// No description provided for @importDeepSeekLocalSheetTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择要导入的本机对话'**
+  String get importDeepSeekLocalSheetTitle;
+
+  /// No description provided for @importDeepSeekLocalFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个 ZIP 里有 {count} 个对话'**
+  String importDeepSeekLocalFound(int count);
+
+  /// No description provided for @importDeepSeekLocalImported.
+  ///
+  /// In zh, this message translates to:
+  /// **'已导入'**
+  String get importDeepSeekLocalImported;
+
+  /// No description provided for @importDeepSeekLocalTake.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入（{count}）'**
+  String importDeepSeekLocalTake(int count);
+
+  /// No description provided for @importDeepSeekLocalTaking.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在导入 {done}/{total}'**
+  String importDeepSeekLocalTaking(int done, int total);
+
+  /// No description provided for @importDeepSeekLocalDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已导入 {imported} 个对话，跳过 {failed} 个。'**
+  String importDeepSeekLocalDone(int imported, int failed);
+
+  /// No description provided for @importDeepSeekLocalAllFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'这些对话都没能导入，已写入的保留。'**
+  String get importDeepSeekLocalAllFailed;
+
+  /// No description provided for @importDeepSeekLocalImagesDropped.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入的对话里有 {count} 张图片没能导入。'**
+  String importDeepSeekLocalImagesDropped(int count);
+
+  /// No description provided for @importDeepSeekLocalDuplicate.
+  ///
+  /// In zh, this message translates to:
+  /// **'选中的对话里有已经导入过的，仍要再导入一份吗？'**
+  String get importDeepSeekLocalDuplicate;
+
+  /// No description provided for @importDeepSeekLocalDuplicateAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'再导入'**
+  String get importDeepSeekLocalDuplicateAction;
+
+  /// No description provided for @importDeepSeekLocalNoConversations.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个 ZIP 里没有可导入的对话'**
+  String get importDeepSeekLocalNoConversations;
+
+  /// No description provided for @importDeepSeekLocalEngineOffline.
+  ///
+  /// In zh, this message translates to:
+  /// **'本机引擎还没连上，稍后再试。'**
+  String get importDeepSeekLocalEngineOffline;
+
+  /// No description provided for @importDeepSeekLocalTavernSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入到酒馆'**
+  String get importDeepSeekLocalTavernSection;
+
+  /// No description provided for @importDeepSeekLocalTavernFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'接回酒馆的角色对话；和本机对话的分组、模型设置互不影响。'**
+  String get importDeepSeekLocalTavernFooter;
+
+  /// No description provided for @importDeepSeekAccountSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'官方账号导入'**
+  String get importDeepSeekAccountSection;
+
+  /// No description provided for @importDeepSeekAccountHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动请求 DeepSeek 生成历史对话导出，下载后接回酒馆'**
+  String get importDeepSeekAccountHint;
+
+  /// No description provided for @importDeepSeekSignIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录 DeepSeek 账号'**
+  String get importDeepSeekSignIn;
+
+  /// No description provided for @importDeepSeekSignInHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录后就能自动导出；也可以先用手工导出的 ZIP'**
+  String get importDeepSeekSignInHint;
+
+  /// No description provided for @importDeepSeekAccountFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号凭证只留在本机引擎里，App 只拿到一次性下载链接。'**
+  String get importDeepSeekAccountFooter;
+
+  /// No description provided for @importDeepSeekFileSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'ZIP 导入'**
+  String get importDeepSeekFileSection;
+
+  /// No description provided for @importDeepSeekFileHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择从 DeepSeek 官网「导出所有历史对话」下载的 ZIP'**
+  String get importDeepSeekFileHint;
+
+  /// No description provided for @importDeepSeekExporting.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在请求 DeepSeek 生成导出…'**
+  String get importDeepSeekExporting;
+
+  /// No description provided for @importDeepSeekDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载导出：{received}{total}'**
+  String importDeepSeekDownloading(String received, String total);
+
+  /// No description provided for @importDeepSeekFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入没有完成，请稍后再试。'**
+  String get importDeepSeekFailed;
+
+  /// No description provided for @importDeepSeekLocalTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个 ZIP 超过引擎允许的上传大小，请先在 DeepSeek 官网分批导出或换一个更小的 ZIP。'**
+  String get importDeepSeekLocalTooLarge;
+
+  /// No description provided for @importDeepSeekLocalInterrupted.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入中断了，已经写入的对话会保留；可以再导入一次。'**
+  String get importDeepSeekLocalInterrupted;
 
   /// No description provided for @shellDeletePermanently.
   ///
@@ -39891,7 +40257,7 @@ abstract class L10n {
   /// No description provided for @stateChatNoEarlierHistory.
   ///
   /// In zh, this message translates to:
-  /// **'这条消息之前没有能保留的记录，直接新建对话就好'**
+  /// **'缺少这条消息之前的记录，无法继续此操作'**
   String get stateChatNoEarlierHistory;
 
   /// No description provided for @stateCommandNewDescription.
@@ -49527,7 +49893,7 @@ abstract class L10n {
   /// No description provided for @updateExportApkMessage.
   ///
   /// In zh, this message translates to:
-  /// **'会把这次下载并校验过的安装包复制到「下载/DSH-Go」，可以用 MT 管理器之类的工具重新签名后再装。\n\n重新签名后，手机上的签名和官方包不同，App 内更新会一直提示「签名不一致」，以后每次更新都要这样手动重签安装。\n\n如果只是系统拦着装不上（小米等机型），先试「安装路线」里的 Shizuku 或本机 ADB，那条路不用重新签名。'**
+  /// **'会把这次下载并校验过的安装包复制到「下载/DS Pro」，可以用 MT 管理器之类的工具重新签名后再装。\n\n重新签名后，手机上的签名和官方包不同，App 内更新会一直提示「签名不一致」，以后每次更新都要这样手动重签安装。\n\n如果只是系统拦着装不上（小米等机型），先试「安装路线」里的 Shizuku 或本机 ADB，那条路不用重新签名。'**
   String get updateExportApkMessage;
 
   /// No description provided for @updateExportApkDone.
@@ -49611,7 +49977,7 @@ abstract class L10n {
   /// No description provided for @usageStatsFooter.
   ///
   /// In zh, this message translates to:
-  /// **'这个开关只控制 dsh-go 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。'**
+  /// **'这个开关只控制 DS Pro 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。'**
   String get usageStatsFooter;
 
   /// No description provided for @usageNoticeBody.
@@ -49653,7 +50019,7 @@ abstract class L10n {
   /// No description provided for @usageStatsAndroidFooter.
   ///
   /// In zh, this message translates to:
-  /// **'这个开关只控制 dsh-go 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。 Android 还按日汇总前台及首次参与统计、启动和远程连接结果与耗时区间，以及模型用量、插件执行、引导和系统确认的异常退出。关闭会清空未上报的数据。'**
+  /// **'这个开关只控制 DS Pro 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。 Android 还按日汇总前台及首次参与统计、启动和远程连接结果与耗时区间，以及模型用量、插件执行、引导和系统确认的异常退出。关闭会清空未上报的数据。'**
   String get usageStatsAndroidFooter;
 
   /// No description provided for @viewArtifactSaved.
@@ -51990,6 +52356,90 @@ abstract class L10n {
   /// **'在网页版查看'**
   String get viewUiDialectNote;
 
+  /// No description provided for @viewShowSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'看源码'**
+  String get viewShowSource;
+
+  /// No description provided for @viewShowRendered.
+  ///
+  /// In zh, this message translates to:
+  /// **'看效果'**
+  String get viewShowRendered;
+
+  /// No description provided for @viewPageClosed.
+  ///
+  /// In zh, this message translates to:
+  /// **'网页已关闭'**
+  String get viewPageClosed;
+
+  /// No description provided for @viewPreviewBackdrop.
+  ///
+  /// In zh, this message translates to:
+  /// **'换背景'**
+  String get viewPreviewBackdrop;
+
+  /// No description provided for @viewAudioUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前设备无法直接播放这段音频'**
+  String get viewAudioUnsupported;
+
+  /// No description provided for @viewZipSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 个文件 · 解压后 {size}'**
+  String viewZipSummary(int count, String size);
+
+  /// No description provided for @viewZipFilter.
+  ///
+  /// In zh, this message translates to:
+  /// **'筛选文件'**
+  String get viewZipFilter;
+
+  /// No description provided for @viewZipNoMatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的文件'**
+  String get viewZipNoMatch;
+
+  /// No description provided for @viewZipEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'压缩包是空的'**
+  String get viewZipEmpty;
+
+  /// No description provided for @viewZipUnreadable.
+  ///
+  /// In zh, this message translates to:
+  /// **'读不出压缩包里的目录'**
+  String get viewZipUnreadable;
+
+  /// No description provided for @viewZipEncrypted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已加密'**
+  String get viewZipEncrypted;
+
+  /// No description provided for @viewAudioBack.
+  ///
+  /// In zh, this message translates to:
+  /// **'后退 15 秒'**
+  String get viewAudioBack;
+
+  /// No description provided for @viewAudioForward.
+  ///
+  /// In zh, this message translates to:
+  /// **'前进 15 秒'**
+  String get viewAudioForward;
+
+  /// No description provided for @viewPlaybackSpeed.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放速度'**
+  String get viewPlaybackSpeed;
+
   /// No description provided for @voiceSettingsTitle.
   ///
   /// In zh, this message translates to:
@@ -52751,6 +53201,24 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'支持 PNG、JPEG、WebP、GIF 和 MP4'**
   String get wallpaperUnsupportedMedia;
+
+  /// No description provided for @wallpaperPreviewPaused.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览 · 已暂停动态播放'**
+  String get wallpaperPreviewPaused;
+
+  /// No description provided for @wallpaperPreviewReducedMotion.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览 · 减少动效仅显示首帧'**
+  String get wallpaperPreviewReducedMotion;
+
+  /// No description provided for @wallpaperPreviewLightweight.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览 · 轻量模式仅显示首帧'**
+  String get wallpaperPreviewLightweight;
 
   /// No description provided for @webTitle.
   ///

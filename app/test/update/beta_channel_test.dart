@@ -19,11 +19,11 @@ import 'support.dart';
 const _token = 'dshc_0123456789abcdefghijklmnopqrstuvwxyzABCDEFG';
 const _auth = 'Bearer $_token';
 const _feed = 'https://go.dshtui.com/beta/update.json';
-const _api = 'https://api.github.com/repos/ccch1mneyyy/dsh-go/releases/latest';
+const _githubManifest = 'https://github.com/jeremy-lee-real/ds-pro/releases/latest/download/update.json';
+const _api = 'https://api.github.com/repos/jeremy-lee-real/ds-pro/releases/latest';
 const _apk = 'dsh-go-1.2.0-arm64.apk';
 const _betaApk = 'https://go.dshtui.com/beta/1.2.0/$_apk';
-const _githubApk = 'https://github.com/ccch1mneyyy/dsh-go/releases/download/v1.2.0/$_apk';
-const _dlFeed = 'https://dl.dshtui.com/update.json';
+const _githubApk = 'https://github.com/jeremy-lee-real/ds-pro/releases/download/v1.2.0/$_apk';
 
 final _bytes = utf8.encode('PK pretend this is the 1.2.0 beta for arm64');
 
@@ -60,7 +60,7 @@ void _expectTokenOnlyOnChannel(FakeHttp http) {
 }
 
 void main() {
-  final sources = buildUpdateSources(channelToken: _token);
+  final sources = buildUpdateSources(channelToken: _token, channelOrigin: 'https://go.dshtui.com');
 
   group('channel', () {
     test('needs a token and an HTTPS origin', () {
@@ -105,8 +105,8 @@ void main() {
       }
       expect(sources.metadataEndpoints(preferred: 'manifest:ghfast').map((e) => e.id).take(3), [
         'beta',
-        'manifest:ghfast',
-        'feed',
+        'manifest:github',
+        'api',
       ]);
       expect(sources.metadataEndpoints().first.toString(), isNot(contains(_token)));
     });
@@ -115,7 +115,6 @@ void main() {
       final urls = sources.downloadUrls([Uri.parse(_betaApk), Uri.parse(_githubApk)]);
       expect(urls.map((u) => u.url.toString()), [
         _betaApk,
-        'https://dl.dshtui.com/download/1.2.0/$_apk',
         _githubApk,
         'https://ghfast.top/$_githubApk',
         'https://gh-proxy.com/$_githubApk',
@@ -127,11 +126,13 @@ void main() {
   });
 
   group('checking', () {
-    test('the channel answers: one request, with the token', () async {
+    test('the channel answers: the official race is the channel and GitHub, the former with the token', () async {
       final http = FakeHttp({_feed: _guarded((_, _) => textResponse(_manifest()))});
       final result = await UpdateChecker(http: http, sources: sources).check(preferred: 'api');
-      expect(http.urls, [_feed]);
-      expect(http.requests.single.$2, {'accept': 'application/json', 'authorization': _auth});
+      expect(http.urls, [_feed, _githubManifest]);
+      final channelRequest = http.requests.firstWhere((r) => r.$1.toString() == _feed);
+      expect(channelRequest.$2['accept'], 'application/json');
+      expect(channelRequest.$2['authorization'], _auth);
       final found = result as CheckFound;
       expect(found.endpoint.id, 'beta');
       expect(found.endpoint.mirrorId, isNull);
@@ -142,16 +143,16 @@ void main() {
 
     test('the channel refuses (token revoked) or is down: the public sources answer, without the token', () async {
       for (final route in <Route?>[(_, _) => textResponse('Unauthorized', status: 401), null]) {
-        var http = FakeHttp({_feed: ?route, _dlFeed: (_, _) => textResponse(fixture('update.json'))});
+        var http = FakeHttp({_feed: ?route, _githubManifest: (_, _) => textResponse(fixture('update.json'))});
         var result = await UpdateChecker(http: http, sources: sources).check();
-        expect(http.urls, [_feed, _dlFeed]);
-        expect((result as CheckFound).endpoint.id, 'feed');
+        expect(http.urls, [_feed, _githubManifest]);
+        expect((result as CheckFound).endpoint.id, 'manifest:github');
         _expectTokenOnlyOnChannel(http);
 
         http = FakeHttp({_feed: ?route, _api: (_, _) => textResponse(fixture('github_release.json'))});
         result = await UpdateChecker(http: http, sources: sources).check();
         expect(http.urls.first, _feed);
-        expect(http.urls.last, _api);
+        expect(http.urls, contains(_api));
         expect((result as CheckFound).endpoint.id, 'api');
         _expectTokenOnlyOnChannel(http);
       }
@@ -244,7 +245,7 @@ void main() {
       expect(c.read(appUpdateProvider).source, 'go.dshtui.com');
       await controller.install();
       expect(installer.calls, containsAllInOrder(['inspect', 'install']));
-      expect(http.urls, [_feed, _betaApk]);
+      expect(http.urls, [_feed, _githubManifest, _betaApk]);
       _expectTokenOnlyOnChannel(http);
     });
 

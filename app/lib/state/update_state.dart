@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../update/checker.dart';
 import '../update/downloader.dart';
 import '../update/installer.dart';
+import '../update/mirror_pick.dart';
 import '../update/privileged_installer.dart';
 import '../update/release.dart';
 import '../update/update_config.dart';
@@ -661,7 +662,12 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     switch (result) {
       case CheckFound(:final release, :final endpoint):
         unawaited(prefs?.setString(_endpointKey, endpoint.id));
-        if (endpoint.mirrorId case final mirror?) unawaited(prefs?.setString(_mirrorKey, mirror));
+        // A mirror that answered the check is where the download should start;
+        // GitHub's own API answering says nothing about github.com's download
+        // speed, so that leaves the choice to the probe in startDownload().
+        if (endpoint.mirrorId case final mirror? when endpoint.isAccelerator) {
+          unawaited(prefs?.setString(_mirrorKey, mirror));
+        }
         var offer = release.version.isNewerThan(state.current) ? release : null;
         final answer = _compare(state.latest, offer);
         final changed = answer == _Answer.changed;
@@ -825,7 +831,11 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     if (!owns()) return;
 
     final sources = ref.read(updateSourcesProvider);
-    final mirror = _prefs?.getString(_mirrorKey);
+    final stored = _prefs?.getString(_mirrorKey);
+    // 1.3.x stored `github` when a GitHub endpoint answered; that was never a
+    // chosen accelerator. Treat it as "no mirror" so the fastest-source probe
+    // still runs for people upgrading from 1.3.x.
+    String? mirror = stored == UpdateMirror.github.id ? null : stored;
     var sha256 = asset.sha256;
     if (sha256 == null) {
       final sums = release.checksumsUrl ?? githubReleaseAsset(release.tag, checksumsName);
@@ -856,6 +866,18 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     if (!owns()) return;
     if (app?.freeBytes case final free? when asset.size != null && free < asset.size! * copies + _spareBytes) {
       return fail(UpdateProblem.noSpace);
+    }
+    // No mirror has worked yet: let the one that answers a range request now
+    // serve the download, rather than spending the whole APK on a slow
+    // github.com. A channel or self-hosted URL is already the first choice.
+    if (mirror == null && asset.url.host == 'github.com') {
+      final candidates = sources.downloadUrls([asset.url, githubReleaseAsset(release.tag, asset.name)]);
+      mirror = (await pickFastestSource(_http, candidates))?.mirrorId;
+      if (!owns()) return;
+      if (cancel.isCancelled) {
+        state = state.copyWith(task: UpdateTaskPhase.idle);
+        return;
+      }
     }
     final downloader = ApkDownloader(http: _http, directory: dir);
     final patch = state.patch;
@@ -974,12 +996,12 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     return _installer.openWithSystemInstaller(apk.file.path);
   }
 
-  /// 「导出安装包」: copies the verified download into `Download/DSH-Go`, so it can
+  /// 「导出安装包」: copies the verified download into `Download/DS Pro`, so it can
   /// be signed and installed by hand — the way out for a phone whose system
   /// refuses a first install (a vendor block) and whose owner signs it with
   /// MT Manager or the like.
   ///
-  /// Returns where it landed (`Download/DSH-Go/dsh-go-1.2.0-arm64.apk`), null
+  /// Returns where it landed (`Download/DS Pro/dsh-go-1.2.0-arm64.apk`), null
   /// when there is nothing to copy or the copy failed. A package signed by hand
   /// is one no later update can cover: the signature check stays, so that phone
   /// goes on signing and installing every version itself.

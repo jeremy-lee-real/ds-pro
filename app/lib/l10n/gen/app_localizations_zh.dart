@@ -1695,7 +1695,7 @@ class L10nZh extends L10n {
   String get androidShellAuthorize => '申请 Shizuku 授权';
 
   @override
-  String get androidShellAuthorizeHint => '先安装并启动 Shizuku，再点此按钮允许 dsh-Go。打开本页或刷新不会申请授权。';
+  String get androidShellAuthorizeHint => '先安装并启动 Shizuku，再点此按钮允许 DS Pro。打开本页或刷新不会申请授权。';
 
   @override
   String get androidShellStatus => '执行状态';
@@ -3821,13 +3821,13 @@ class L10nZh extends L10n {
   String get chatRegenerateFailed => '重新回答失败';
 
   @override
-  String get chatRegeneratedInNewChat => '已在新对话中重新回答';
+  String get chatRegeneratedInNewChat => '正在重新回答';
 
   @override
-  String get chatOpenedInNewChatReattach => '已在新对话中打开，附件需重新添加';
+  String get chatOpenedInNewChatReattach => '发送后保留为新版本，附件需重新添加';
 
   @override
-  String get chatOpenedInNewChat => '已在新对话中打开';
+  String get chatOpenedInNewChat => '正在编辑，发送后保留为新版本';
 
   @override
   String chatForkQueuedLeft(String message, int left) {
@@ -4281,7 +4281,7 @@ class L10nZh extends L10n {
   String get chatOpenInDefaultApp => '用默认应用打开';
 
   @override
-  String get chatDownloadsFolderHint => '下载/DSH-Go 文件夹';
+  String get chatDownloadsFolderHint => '下载/DS Pro 文件夹';
 
   @override
   String chatSavedToDownloadsPath(String path) {
@@ -4544,13 +4544,13 @@ class L10nZh extends L10n {
   String get chatEditAndResend => '编辑后重发';
 
   @override
-  String get chatRegenerateHint => '在新对话中重新生成，原对话不变';
+  String get chatRegenerateHint => '保留原回答，在同一对话里切换版本';
 
   @override
   String get chatBranchHint => '在新对话中继续，原对话不变';
 
   @override
-  String get chatEditResendHint => '在新对话中改写，图片和文件需重新添加；原对话不变';
+  String get chatEditResendHint => '在输入框修改，重发后可切换版本；附件需重新添加';
 
   @override
   String get chatSaveToPhotos => '保存到相册';
@@ -4820,6 +4820,12 @@ class L10nZh extends L10n {
   String chatHeaderJobs(int count) {
     return '$count 个后台任务';
   }
+
+  @override
+  String get chatPreviousReplyVersion => '上一版回答';
+
+  @override
+  String get chatNextReplyVersion => '下一版回答';
 
   @override
   String get commonCancel => '取消';
@@ -5438,7 +5444,7 @@ class L10nZh extends L10n {
   String get companionMemoryUnsupported => '这台主机还不能保存她的记忆';
 
   @override
-  String get companionMemoryUnsupportedHint => '经 DSH Remote 中继连接时用不了，或者这台主机的 dsh-go 桥接比较旧。';
+  String get companionMemoryUnsupportedHint => '经 DSH Remote 中继连接时用不了，或者这台主机的 DS Pro 桥接比较旧。';
 
   @override
   String get companionMemoryLoadFailed => '没读到';
@@ -9017,6 +9023,9 @@ class L10nZh extends L10n {
   String get featuresPresetCreator => '创造模式';
 
   @override
+  String get featuresPresetChat => '聊天模式';
+
+  @override
   String get featuresPresetStandardDescription => '代码、文件和资料，适合大多数任务';
 
   @override
@@ -9027,6 +9036,9 @@ class L10nZh extends L10n {
 
   @override
   String get featuresPresetCreatorDescription => '让 Agent 写插件，定制 DSH 本身';
+
+  @override
+  String get featuresPresetChatDescription => '接近 DeepSeek 官网的对话体验：会思考、联网搜索，不读写文件、不运行命令';
 
   @override
   String featuresHostUnreachable(String name) {
@@ -9945,7 +9957,7 @@ class L10nZh extends L10n {
   String get featuresExportSaveDownloads => '存到「下载」';
 
   @override
-  String get featuresExportDownloadsHint => '存进 下载/DSH-Go';
+  String get featuresExportDownloadsHint => '存进 下载/DS Pro';
 
   @override
   String get featuresExportContents => '含这个对话和子代理的全部记录与附件';
@@ -11956,7 +11968,7 @@ class L10nZh extends L10n {
   String get marketInstallRefused => '这个引擎不能安装市场插件';
 
   @override
-  String get localEnvChooseUseTitle => '想怎么用 dsh-Go？';
+  String get localEnvChooseUseTitle => '想怎么用 DS Pro？';
 
   @override
   String get localEnvTavernTitle => '和角色聊天';
@@ -12817,6 +12829,36 @@ class L10nZh extends L10n {
   String get searchKwRefreshRate => '刷新率 高刷 120Hz 90Hz 流畅';
 
   @override
+  String get performanceMotionDetails => '动效细节';
+
+  @override
+  String get performanceMotionDetailsHint => '按需开启渐进模糊、扫光与文字出场';
+
+  @override
+  String get performanceProgressiveBlur => '渐进边缘模糊';
+
+  @override
+  String get performanceProgressiveBlurHint => '顶栏与底栏下方柔和过渡模糊';
+
+  @override
+  String get performanceTextShimmer => '思考文字扫光';
+
+  @override
+  String get performanceTextShimmerHint => '思考与执行状态文字轻柔扫光';
+
+  @override
+  String get performanceTextScramble => '文字乱序出场';
+
+  @override
+  String get performanceTextScrambleHint => '标题与状态切换时字符轻度解码过渡';
+
+  @override
+  String get performanceDynamicToolbar => '弹出工具栏动效';
+
+  @override
+  String get performanceDynamicToolbarHint => '工具栏展开与回落使用弹簧过渡';
+
+  @override
   String get petActionSending => '正在发送…';
 
   @override
@@ -12865,7 +12907,7 @@ class L10nZh extends L10n {
   String get phoneDiagnosticsSave => '存到「下载」';
 
   @override
-  String get phoneDiagnosticsSaveHint => '存进 下载/DSH-Go';
+  String get phoneDiagnosticsSaveHint => '存进 下载/DS Pro';
 
   @override
   String get phoneDiagnosticsNote => '含版本、设备、日志和最近一次崩溃，不含 Key 和令牌';
@@ -14445,7 +14487,7 @@ class L10nZh extends L10n {
   String get phoneSelfCheckSaving => '保存中…';
 
   @override
-  String get phoneSelfCheckSaved => '报告已存入下载/DSH-Go。';
+  String get phoneSelfCheckSaved => '报告已存入下载/DS Pro。';
 
   @override
   String get phoneSelfCheckSaveFailed => '报告保存失败。';
@@ -19318,6 +19360,9 @@ class L10nZh extends L10n {
   String get searchKwBackup => '备份,恢复,导出对话,导入对话,换手机,存档';
 
   @override
+  String get searchKwImport => '导入,读取历史对话,DeepSeek对话,官网导出,zip,账号';
+
+  @override
   String get searchKwPetsCustom => '定制宠物,做一只宠物,帮我做宠物,画宠物,宠物包,QQ';
 
   @override
@@ -19614,6 +19659,24 @@ class L10nZh extends L10n {
   String get searchKwQuickPanel => '左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口';
 
   @override
+  String get searchKwMotionDetails => '动效细节,渐进模糊,扫光,乱序,工具栏';
+
+  @override
+  String get searchKwWorkspaceShare => '工作区共享,SAF,文件夹,MT管理器,目录共享,外部访问,workspace';
+
+  @override
+  String get searchKwRootMaintenance => '根目录,维护模式,rootfs,修库,libc,SAF,抢修,锁定启动';
+
+  @override
+  String get searchKwOpenDocumentsUi => '文件管理器,挂载,SAF,Material Files,MT管理器,查看目录';
+
+  @override
+  String get searchNeedsSlimShown => '已在精简模式里收起';
+
+  @override
+  String get searchKwSlimMode => '精简,简洁,收起,隐藏,功能太多,臃肿,伙伴,小屋,酒馆,桌宠,宠物,鲸屿,社区,论坛';
+
+  @override
   String get selfUpdateTransport => '安装路线';
 
   @override
@@ -19799,6 +19862,138 @@ class L10nZh extends L10n {
 
   @override
   String get backupDeleteConfirm => '删除手机上的这条备份及其恢复记录？不会删除主机上的对话。';
+
+  @override
+  String get importEntryTitle => '导入';
+
+  @override
+  String get importDeepSeekTitle => '导入 DeepSeek 对话';
+
+  @override
+  String get importDeepSeekPageSubtitle => '把 DeepSeek 官网的历史对话接回 DS Pro：存进本机对话，或接回酒馆继续聊。';
+
+  @override
+  String get importDeepSeekModeSection => '导入方式';
+
+  @override
+  String get importDeepSeekLocalSection => '导入到本机对话';
+
+  @override
+  String get importDeepSeekLocalSectionFooter => '按 DeepSeek 官网当前分支、思考、联网搜索和附件还原成普通对话。';
+
+  @override
+  String get importDeepSeekLocalAccountHint => '从当前账号导出，直接存进本机对话';
+
+  @override
+  String get importDeepSeekLocalFileHint => '选择从 DeepSeek 官网「导出所有历史对话」下载的 ZIP';
+
+  @override
+  String get importDeepSeekLocalWorkspace => '导入到';
+
+  @override
+  String get importDeepSeekLocalWorkspaceHint => '新对话会出现在这个工作区';
+
+  @override
+  String get importDeepSeekLocalNoWorkspace => '还没有工作区';
+
+  @override
+  String get importDeepSeekLocalCreateWorkspace => '创建默认工作区';
+
+  @override
+  String get importDeepSeekLocalCreateWorkspaceFailed => '工作区没有创建成功。';
+
+  @override
+  String get importDeepSeekLocalWorkspaceLoading => '正在读取工作区…';
+
+  @override
+  String get importDeepSeekLocalSheetTitle => '选择要导入的本机对话';
+
+  @override
+  String importDeepSeekLocalFound(int count) {
+    return '这个 ZIP 里有 $count 个对话';
+  }
+
+  @override
+  String get importDeepSeekLocalImported => '已导入';
+
+  @override
+  String importDeepSeekLocalTake(int count) {
+    return '导入（$count）';
+  }
+
+  @override
+  String importDeepSeekLocalTaking(int done, int total) {
+    return '正在导入 $done/$total';
+  }
+
+  @override
+  String importDeepSeekLocalDone(int imported, int failed) {
+    return '已导入 $imported 个对话，跳过 $failed 个。';
+  }
+
+  @override
+  String get importDeepSeekLocalAllFailed => '这些对话都没能导入，已写入的保留。';
+
+  @override
+  String importDeepSeekLocalImagesDropped(int count) {
+    return '导入的对话里有 $count 张图片没能导入。';
+  }
+
+  @override
+  String get importDeepSeekLocalDuplicate => '选中的对话里有已经导入过的，仍要再导入一份吗？';
+
+  @override
+  String get importDeepSeekLocalDuplicateAction => '再导入';
+
+  @override
+  String get importDeepSeekLocalNoConversations => '这个 ZIP 里没有可导入的对话';
+
+  @override
+  String get importDeepSeekLocalEngineOffline => '本机引擎还没连上，稍后再试。';
+
+  @override
+  String get importDeepSeekLocalTavernSection => '导入到酒馆';
+
+  @override
+  String get importDeepSeekLocalTavernFooter => '接回酒馆的角色对话；和本机对话的分组、模型设置互不影响。';
+
+  @override
+  String get importDeepSeekAccountSection => '官方账号导入';
+
+  @override
+  String get importDeepSeekAccountHint => '自动请求 DeepSeek 生成历史对话导出，下载后接回酒馆';
+
+  @override
+  String get importDeepSeekSignIn => '登录 DeepSeek 账号';
+
+  @override
+  String get importDeepSeekSignInHint => '登录后就能自动导出；也可以先用手工导出的 ZIP';
+
+  @override
+  String get importDeepSeekAccountFooter => '账号凭证只留在本机引擎里，App 只拿到一次性下载链接。';
+
+  @override
+  String get importDeepSeekFileSection => 'ZIP 导入';
+
+  @override
+  String get importDeepSeekFileHint => '选择从 DeepSeek 官网「导出所有历史对话」下载的 ZIP';
+
+  @override
+  String get importDeepSeekExporting => '正在请求 DeepSeek 生成导出…';
+
+  @override
+  String importDeepSeekDownloading(String received, String total) {
+    return '正在下载导出：$received$total';
+  }
+
+  @override
+  String get importDeepSeekFailed => '导入没有完成，请稍后再试。';
+
+  @override
+  String get importDeepSeekLocalTooLarge => '这个 ZIP 超过引擎允许的上传大小，请先在 DeepSeek 官网分批导出或换一个更小的 ZIP。';
+
+  @override
+  String get importDeepSeekLocalInterrupted => '导入中断了，已经写入的对话会保留；可以再导入一次。';
 
   @override
   String get shellDeletePermanently => '永久删除';
@@ -21664,7 +21859,7 @@ class L10nZh extends L10n {
   String get stateChatEarlierHistoryFailed => '读取更早的记录失败';
 
   @override
-  String get stateChatNoEarlierHistory => '这条消息之前没有能保留的记录，直接新建对话就好';
+  String get stateChatNoEarlierHistory => '缺少这条消息之前的记录，无法继续此操作';
 
   @override
   String get stateCommandNewDescription => '开始一个新对话';
@@ -26989,7 +27184,7 @@ class L10nZh extends L10n {
 
   @override
   String get updateExportApkMessage =>
-      '会把这次下载并校验过的安装包复制到「下载/DSH-Go」，可以用 MT 管理器之类的工具重新签名后再装。\n\n重新签名后，手机上的签名和官方包不同，App 内更新会一直提示「签名不一致」，以后每次更新都要这样手动重签安装。\n\n如果只是系统拦着装不上（小米等机型），先试「安装路线」里的 Shizuku 或本机 ADB，那条路不用重新签名。';
+      '会把这次下载并校验过的安装包复制到「下载/DS Pro」，可以用 MT 管理器之类的工具重新签名后再装。\n\n重新签名后，手机上的签名和官方包不同，App 内更新会一直提示「签名不一致」，以后每次更新都要这样手动重签安装。\n\n如果只是系统拦着装不上（小米等机型），先试「安装路线」里的 Shizuku 或本机 ADB，那条路不用重新签名。';
 
   @override
   String updateExportApkDone(String path) {
@@ -27038,7 +27233,7 @@ class L10nZh extends L10n {
 
   @override
   String get usageStatsFooter =>
-      '这个开关只控制 dsh-go 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。';
+      '这个开关只控制 DS Pro 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。';
 
   @override
   String get usageNoticeBody => '不含对话和个人信息，可随时关闭';
@@ -27060,7 +27255,7 @@ class L10nZh extends L10n {
 
   @override
   String get usageStatsAndroidFooter =>
-      '这个开关只控制 dsh-go 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。 Android 还按日汇总前台及首次参与统计、启动和远程连接结果与耗时区间，以及模型用量、插件执行、引导和系统确认的异常退出。关闭会清空未上报的数据。';
+      '这个开关只控制 DS Pro 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。 Android 还按日汇总前台及首次参与统计、启动和远程连接结果与耗时区间，以及模型用量、插件执行、引导和系统确认的异常退出。关闭会清空未上报的数据。';
 
   @override
   String viewArtifactSaved(String value) {
@@ -28491,6 +28686,50 @@ class L10nZh extends L10n {
   String get viewUiDialectNote => '在网页版查看';
 
   @override
+  String get viewShowSource => '看源码';
+
+  @override
+  String get viewShowRendered => '看效果';
+
+  @override
+  String get viewPageClosed => '网页已关闭';
+
+  @override
+  String get viewPreviewBackdrop => '换背景';
+
+  @override
+  String get viewAudioUnsupported => '当前设备无法直接播放这段音频';
+
+  @override
+  String viewZipSummary(int count, String size) {
+    return '$count 个文件 · 解压后 $size';
+  }
+
+  @override
+  String get viewZipFilter => '筛选文件';
+
+  @override
+  String get viewZipNoMatch => '没有匹配的文件';
+
+  @override
+  String get viewZipEmpty => '压缩包是空的';
+
+  @override
+  String get viewZipUnreadable => '读不出压缩包里的目录';
+
+  @override
+  String get viewZipEncrypted => '已加密';
+
+  @override
+  String get viewAudioBack => '后退 15 秒';
+
+  @override
+  String get viewAudioForward => '前进 15 秒';
+
+  @override
+  String get viewPlaybackSpeed => '播放速度';
+
+  @override
   String get voiceSettingsTitle => '语音';
 
   @override
@@ -28893,6 +29132,15 @@ class L10nZh extends L10n {
 
   @override
   String get wallpaperUnsupportedMedia => '支持 PNG、JPEG、WebP、GIF 和 MP4';
+
+  @override
+  String get wallpaperPreviewPaused => '预览 · 已暂停动态播放';
+
+  @override
+  String get wallpaperPreviewReducedMotion => '预览 · 减少动效仅显示首帧';
+
+  @override
+  String get wallpaperPreviewLightweight => '预览 · 轻量模式仅显示首帧';
 
   @override
   String get webTitle => 'DSH 网页版';

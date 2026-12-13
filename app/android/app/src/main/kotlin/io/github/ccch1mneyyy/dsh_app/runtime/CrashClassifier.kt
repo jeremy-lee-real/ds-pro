@@ -22,7 +22,10 @@ enum class FailureKind(val wire: String) {
     KILLED("killed"),
 
     /** The output mentions a full disk. */
-    NO_SPACE("noSpace");
+    NO_SPACE("noSpace"),
+
+    /** tawcroot got DSH ready, then the process died in a loader/syscall pattern its shim explains. */
+    TAWC_INCOMPATIBLE("tawcIncompatible");
 
     /** Counts toward the consecutive failures that lead into safe mode. */
     val counts: Boolean get() = this == STARTUP_FAILED || this == CRASHED_EARLY
@@ -109,6 +112,13 @@ object CrashClassifier {
         Regex("^Error \\[ERR_MODULE_NOT_FOUND]: Cannot find module ['\"].*/opt/dsh-go/direct/(?:preload|dns|paths|processes|modules)\\.mjs['\"].*$"),
         Regex("^DshDirectModuleIdentityError: this file needs compatible launch; stop the engine and turn off Direct engine$"),
     )
+    /** A tawcroot process that reached ready then hit a shim/loader/syscall wall. */
+    private val TAWC_FAILED = listOf(
+        Regex("(?i)(bad system call|seccomp|SIGSYS|signal 31)"),
+        Regex("(?i)(segmentation fault|signal 11|busybox.*segfault)"),
+        Regex("(?i)(function not implemented|operation not permitted|too many symbolic links)"),
+        Regex("^/.*(?:ld-linux|linker)[^/: ]*(?:\\.[0-9]+)?: (?:cannot open shared object file|failed to map segment|invalid ELF header|cannot execute).*$"),
+    )
     /**
      * 128 + SIGSYS: Android's seccomp filter killed the direct loader or node for a
      * syscall it forbids (glibc's `access` on x86_64). The kill prints nothing.
@@ -140,6 +150,10 @@ object CrashClassifier {
         failure.kind == FailureKind.LAUNCH_FAILED && failure.exitCode == 126 &&
             "sh: 0: getcwd() failed: Function not implemented" in tail &&
             "/bin/sh: 1: exec: /usr/local/bin/dsh: Bad address" in tail
+
+    /** A tawcroot run that was already ready died on a shim/loader/syscall signature. */
+    fun isTawcRuntimeFailure(exitCode: Int, readyAt: Long?, tail: List<String>): Boolean =
+        exitCode != 0 && readyAt != null && TAWC_FAILED.any { pattern -> tail.any(pattern::containsMatchIn) }
 
     /**
      * Inside some Android compatibility containers (HarmonyOS + DroiTong) PRoot's
@@ -182,6 +196,7 @@ object CrashClassifier {
         tail: List<String>,
         safeMode: Boolean,
         directEngine: Boolean = false,
+        tawcRoot: Boolean = false,
     ): RunFailure {
         // V8 running out of heap while starting or just after counts like a DSH fatal (#75);
         // later it stays KILLED, which restarts. Neither names a culprit plugin.
@@ -194,6 +209,7 @@ object CrashClassifier {
         } ?: (if (directEngine && exitCode == SIGSYS_EXIT) SECCOMP_KILLED else null) else null
         val kind = when {
             tail.any { NO_SPACE.containsMatchIn(it) } -> FailureKind.NO_SPACE
+            tawcRoot && readyAt != null && TAWC_FAILED.any { pattern -> tail.any(pattern::containsMatchIn) } -> FailureKind.TAWC_INCOMPATIBLE
             fatal == null && launch != null -> FailureKind.LAUNCH_FAILED
             fatal == null -> FailureKind.KILLED
             readyAt == null -> FailureKind.STARTUP_FAILED

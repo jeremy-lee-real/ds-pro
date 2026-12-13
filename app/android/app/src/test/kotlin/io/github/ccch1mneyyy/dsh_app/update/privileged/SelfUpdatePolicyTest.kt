@@ -41,6 +41,20 @@ class SelfUpdatePolicyTest {
         error("notNewer") { SelfUpdatePolicy.validate(old.copy(versionCode = 9), old, 9) }
     }
 
+    /** The packaged identity is com.dspro.app; the old namespace is a class prefix, not the app. */
+    @Test fun packageIsTheDsProApplicationIdNotTheKotlinNamespace() {
+        assertEquals("com.dspro.app", SelfUpdatePolicy.PACKAGE)
+        val installed = SelfUpdateIdentity("com.dspro.app", 10, "old", setOf("signer"))
+        val candidate = installed.copy(versionCode = 11, versionName = "new")
+        SelfUpdatePolicy.validate(candidate, installed, 11)
+        error("packageMismatch") {
+            SelfUpdatePolicy.validate(candidate.copy(packageName = "io.github.ccch1mneyyy.dsh_app"), installed, 11)
+        }
+        error("packageMismatch") {
+            SelfUpdatePolicy.validate(candidate, installed.copy(packageName = "io.github.ccch1mneyyy.dsh_app"), 11)
+        }
+    }
+
     @Test fun historyAloneDoesNotAuthorizeRotationAndMultiSignerSetIsExact() {
         val rotated = newer.copy(signers = setOf("new"), signerHistory = setOf("old", "new"))
         assertFalse(SelfUpdatePolicy.sameSigner(rotated, old))

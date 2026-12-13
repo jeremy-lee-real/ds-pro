@@ -113,6 +113,7 @@ class DshSurfaces extends ThemeExtension<DshSurfaces> {
     required this.pill,
     this.accent = AppAccent.mist,
     this.blurEnabled = true,
+    this.hasWallpaper = false,
   });
 
   /// 页面竖向渐变的顶 / 底。
@@ -145,7 +146,12 @@ class DshSurfaces extends ThemeExtension<DshSurfaces> {
   /// `BackdropFilter`。由设置里的"减少透明效果"或性能探测决定。
   final bool blurEnabled;
 
+  /// 自定义壁纸开启时为 true：卡片、输入井和表头据此柔化并透出壁纸色调。
+  final bool hasWallpaper;
+
   static DshSurfaces of(BuildContext context) => Theme.of(context).extension<DshSurfaces>()!;
+
+  static DshSurfaces? maybeOf(BuildContext context) => Theme.of(context).extension<DshSurfaces>();
 
   GlassStyle glass(GlassTier tier) => switch (tier) {
     GlassTier.chrome => chrome,
@@ -156,7 +162,7 @@ class DshSurfaces extends ThemeExtension<DshSurfaces> {
 
   /// 浅色:晨雾渐变 + 白玻璃。渐变、阴影、实色兜底跟配色的中性色走;
   /// 玻璃本身是白的,高光也是白的 —— 换了配色,玻璃还是玻璃。
-  factory DshSurfaces.light(AppAccent accent, {bool blurEnabled = true}) {
+  factory DshSurfaces.light(AppAccent accent, {bool blurEnabled = true, bool hasWallpaper = false}) {
     final n = NeutralTones.forAccent(accent);
     final ink = n.shadowInk;
     const white = Color(0xFFFFFFFF);
@@ -170,6 +176,7 @@ class DshSurfaces extends ThemeExtension<DshSurfaces> {
       scrim: n.scrim.withValues(alpha: 0.32),
       accent: accent,
       blurEnabled: blurEnabled,
+      hasWallpaper: hasWallpaper,
       chrome: GlassStyle(
         fill: white.withValues(alpha: 0.70),
         fallbackFill: n.mistLowest.withValues(alpha: 0.96),
@@ -207,7 +214,7 @@ class DshSurfaces extends ThemeExtension<DshSurfaces> {
   }
 
   /// 深色:深海石板渐变 + 烟灰玻璃(石板与烟灰跟配色的中性色走)。
-  factory DshSurfaces.dark(AppAccent accent, {bool blurEnabled = true}) {
+  factory DshSurfaces.dark(AppAccent accent, {bool blurEnabled = true, bool hasWallpaper = false}) {
     final n = NeutralTones.forAccent(accent);
     const white = Color(0xFFFFFFFF);
     const black = Color(0xFF000000);
@@ -223,6 +230,7 @@ class DshSurfaces extends ThemeExtension<DshSurfaces> {
       scrim: black.withValues(alpha: 0.48),
       accent: accent,
       blurEnabled: blurEnabled,
+      hasWallpaper: hasWallpaper,
       chrome: GlassStyle(
         fill: smoke.withValues(alpha: 0.72),
         fallbackFill: smoke.withValues(alpha: 0.97),
@@ -274,6 +282,7 @@ class DshSurfaces extends ThemeExtension<DshSurfaces> {
     GlassStyle? pill,
     AppAccent? accent,
     bool? blurEnabled,
+    bool? hasWallpaper,
   }) {
     return DshSurfaces(
       backdropTop: backdropTop ?? this.backdropTop,
@@ -289,6 +298,7 @@ class DshSurfaces extends ThemeExtension<DshSurfaces> {
       pill: pill ?? this.pill,
       accent: accent ?? this.accent,
       blurEnabled: blurEnabled ?? this.blurEnabled,
+      hasWallpaper: hasWallpaper ?? this.hasWallpaper,
     );
   }
 
@@ -310,6 +320,7 @@ class DshSurfaces extends ThemeExtension<DshSurfaces> {
       pill: GlassStyle.lerp(pill, other.pill, t),
       accent: t < 0.5 ? accent : other.accent,
       blurEnabled: t < 0.5 ? blurEnabled : other.blurEnabled,
+      hasWallpaper: t < 0.5 ? hasWallpaper : other.hasWallpaper,
     );
   }
 }

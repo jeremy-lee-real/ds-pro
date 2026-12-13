@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds dsh-go APKs. Every APK that goes onto a phone or emulator comes from
+# Builds DS Pro APKs. Every APK that goes onto a phone or emulator comes from
 # here, dev and release alike: each build gets a fresh versionCode (the build
 # minute, see tooling/build_number.py), so it installs over the previous one and
 # the system refreshes what it cached for the old build (icons included).
@@ -18,7 +18,6 @@
 #   --build-name X.Y.Z               version name instead of app/pubspec.yaml's
 #   --keep-daemon                    leave the Gradle daemon running afterwards
 #   --no-companion                   release without the licensed companion pack
-#   --beta                           embed the beta channel token (internal builds only)
 #   --side                           test build that installs next to the released app
 #                                    (package ...dsh_app.test, named DSH Go 测试, own data)
 #   --no-star                        release without the star prompt
@@ -26,10 +25,8 @@
 #
 # The version name comes from app/pubspec.yaml; its `+N` is only a placeholder.
 # Public release builds ask GitHub only, and ask for a star (DSH_STAR_PROMPT,
-# docs/design/star-prompt.md); --beta, --side and --no-star builds don't. `--beta` embeds the beta channel token
-# (lib/update/update_config.dart) for internal builds; the token file is
-# ~/keys/dshgo-beta-channel.token (mode 600), DSH_BETA_TOKEN_FILE points
-# elsewhere. Never printed, never part of a public release.
+# docs/design/star-prompt.md); --side and --no-star builds don't. DS Pro has no
+# beta update channel, so there is no --beta build; use --side for a test build.
 # Release builds carry the companion pack, which stays out of the repository:
 # app/assets/companion/whale-girl.zip, else ~/keys/dsh-go/companion-pack-whale-girl.zip
 # (DSH_COMPANION_PACK points elsewhere), credited by tooling/companion_pack.py.
@@ -57,7 +54,7 @@ while (($#)); do
     --build-name) name=${2:?--build-name needs a version}; shift 2 ;;
     --build-name=*) name=${1#*=}; shift ;;
     --keep-daemon) keep_daemon=1; shift ;;
-    --beta) want_beta=1; shift ;;
+    --beta) die "DS Pro has no beta update channel; use --side for a test build that installs next to the release" ;;
     --side) side=1; shift ;;
     --no-star) star=0; shift ;;
     --no-companion) companion=0 no_companion=1; shift ;;
@@ -149,7 +146,7 @@ if ((side)); then
 else
   unset DSH_SIDE_BUILD
 fi
-echo "dsh-go $name ($code, $when) · $mode · ${flavors[*]}$( ((beta)) && echo ' · beta channel')$( ((side)) && echo ' · side (dsh_app.test)')$( ((star_on)) && echo ' · star prompt')"
+echo "DS-Pro $name ($code, $when) · $mode · ${flavors[*]}$( ((beta)) && echo ' · beta channel')$( ((side)) && echo ' · side (dsh_app.test)')$( ((star_on)) && echo ' · star prompt')"
 if ((dry)); then
   for c in "${commands[@]}"; do echo "(cd app && ${c% })"; done
   ((keep_daemon)) || echo "(cd app/android && ./gradlew --stop)"
@@ -160,6 +157,9 @@ fi
 # Debug/profile may intentionally exercise UI without a bundled runtime.
 if [[ $mode == release ]]; then
   python3 -I "$ROOT/tooling/check_runtime_bundle.py" "${flavors[@]}"
+  # The guide ships inside the APK; a stale copy is a user-visible regression.
+  python3 -I "$ROOT/app/tool/guide_sync.py" --check >/dev/null ||
+    die "user guide is out of date; run: python3 app/tool/guide_sync.py"
 fi
 
 # Toolchain: use what's on PATH; the gitignored tooling/env.sh is the fallback.
@@ -236,9 +236,15 @@ for i in "${!flavors[@]}"; do
     [[ $badge == *"versionCode='$code'"* && $badge == *"versionName='$name'"* ]] ||
       die "$f: APK says ${badge:-nothing}; expected versionName '$name' versionCode '$code'"
   fi
+  # Release APKs compile Dart ahead of time (libapp.so); debug/profile only
+  # carry kernel_blob.bin, so this check belongs to release builds.
+  if [[ $mode == release ]]; then
+    python3 -I "$ROOT/tooling/check_app_version.py" "$apk" "$name+$code" ||
+      die "$f: DSH_APP_VERSION did not reach libapp.so"
+  fi
   built+=("$apk")
 done
 
 echo
-echo "dsh-go $name ($code, $when)"
+echo "DS-Pro $name ($code, $when)"
 for apk in "${built[@]}"; do echo "  ${apk#"$ROOT/"}"; done

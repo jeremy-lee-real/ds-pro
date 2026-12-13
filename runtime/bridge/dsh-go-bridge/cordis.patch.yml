@@ -5,6 +5,36 @@
       name: dsh-go-bridge
     # rtbuild.py copies the rows below this line into that overlay too, so both get them.
     # --- shared rows ---
+    # DSH 官方聊天模式（@deepseek-ai/dsh-web-app@0.3.0-alpha.1/presets/chat.patch.yml）：
+    # 只对话与联网搜索，不读写工作区、不运行命令。dsh-latest-reminder 在 0.2.2 运行时里没有，
+    # 这里省掉，其余按官方配置原样。
+    - id: preset-chat
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: chat
+        order: 2
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: 该助手为DeepSeek，由深度求索公司创造。
+              complete: true
+              includeRuntimeContext: false
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
     # 伙伴小屋's conversation (app/lib/companion/companion_state.dart, docs/design/companion.md):
     # the persona owns the whole system prompt and there are no tools. Keep the persona in step
     # with companionPersonaCore there, which reaches hosts that don't have this preset yet.

@@ -30,6 +30,7 @@ import '../engine_settings/engine_settings_hub.dart';
 import '../engine_settings/web_search_page.dart';
 import 'global_usage_page.dart';
 import 'local_backup_page.dart';
+import 'deepseek_import_page.dart';
 import 'media_settings_page.dart';
 import '../features/feature_format.dart' show permissionName;
 import '../features/permission_page.dart';
@@ -269,7 +270,7 @@ class SettingsScreen extends ConsumerWidget {
               spot: SettingsIndex.entry(SettingsPageId.privacy),
               onTap: () => _push(context, const PrivacyPage()),
             ),
-            // DS Pro: 全局用量与花费, 本地备份与恢复.
+            // DS Pro: 全局用量与花费, 本地备份与恢复, 导入 DeepSeek 对话.
             SettingsTile(
               icon: AppIcons.chart,
               tint: SettingsHues.general,
@@ -281,6 +282,12 @@ class SettingsScreen extends ConsumerWidget {
               tint: SettingsHues.general,
               spot: SettingsIndex.entry(SettingsPageId.localBackup),
               onTap: () => _push(context, const LocalBackupPage()),
+            ),
+            SettingsTile(
+              icon: AppIcons.download,
+              tint: SettingsHues.general,
+              spot: SettingsIndex.entry(SettingsPageId.importDeepSeek),
+              onTap: () => _push(context, const DeepSeekImportPage()),
             ),
           ],
         ),

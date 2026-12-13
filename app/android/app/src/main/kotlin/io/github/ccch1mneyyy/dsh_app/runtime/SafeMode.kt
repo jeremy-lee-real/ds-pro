@@ -454,6 +454,8 @@ object SafeMode {
         FailureKind.KILLED -> "被系统结束（没有 DSH 的致命错误信息，可能是内存不足或省电策略）"
         // l10n:keep agent repair briefing
         FailureKind.NO_SPACE -> "存储空间不足"
+        // l10n:keep agent repair briefing
+        FailureKind.TAWC_INCOMPATIBLE -> "tawcroot 启动方式不兼容（启动成功后崩溃）"
     }
 
     fun formatTime(at: Long, zone: TimeZone = TimeZone.getDefault()): String =

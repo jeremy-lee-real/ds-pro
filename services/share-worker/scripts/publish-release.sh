@@ -10,7 +10,7 @@
 #            --no-dl to leave it out
 #   China    <version>/ in the Hong Kong bucket, with ossutil or coscli; on when
 #            CN_BASE_URL (wrangler.jsonc) is set, --no-cn to leave it out
-#   GitHub   a release v<version> on ccch1mneyyy/dsh-go, with update.json, notes from
+#   GitHub   a release v<version> on jeremy-lee-real/ds-pro, with update.json, notes from
 #            docs/changelog.md; only with --github. Made as a draft, published at the end
 #
 # Then every file is downloaded back from every route (the channel token for R2,
@@ -107,7 +107,9 @@ wrangler_var() { wrangler_json | jq -r --arg k "$1" '.vars[$k] // ""'; }
 
 ORIGIN=${BETA_ORIGIN:-https://go.dshtui.com}
 BUCKET=dshgo-share
-REPO=ccch1mneyyy/dsh-go
+REPO=jeremy-lee-real/ds-pro
+PRODUCT="DS Pro"
+PRODUCT_FILE="DS-Pro"
 GITHUB_DOWNLOAD_BASE=${GITHUB_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}
 TOKEN_FILE=${BETA_TOKEN_FILE:-$HOME/keys/dshgo-beta-channel.token}
 CHANGELOG=${CHANGELOG:-../../docs/changelog.md}
@@ -207,7 +209,7 @@ ROUTES=(global)
 [[ $DL_ON == 1 ]] && ROUTES+=(dl)
 [[ $CN_ON == 1 ]] && ROUTES+=(cn)
 [[ $GITHUB == 1 ]] && ROUTES+=(github)
-echo "DSH Go $VERSION ($FULL): ${FILES[*]}"
+echo "$PRODUCT $VERSION ($FULL): ${FILES[*]}"
 echo "routes: ${ROUTES[*]}$([[ $DL_ON == 1 ]] && echo " (dl: $DL_BUCKET, $DL_BASE_URL)")$([[ $CN_ON == 1 ]] && echo " (China: $CN_PROVIDER $CN_BUCKET, $CN_BASE_URL)")"
 [[ $DRY == 1 ]] && echo "dry run: nothing is uploaded, downloaded or changed"
 
@@ -255,7 +257,7 @@ $HELPERS_ZH 供自动更新与校验使用，无需手动下载。GitHub 自动�
 
 $HELPERS_EN support automatic updates and verification. You do not need to download them manually. GitHub's Source code archives are not installers.
 
-⭐ 喜欢 DSH Go 的话，[给仓库点个 Star](https://github.com/$REPO) 支持一下 · Like DSH Go? [Star the repository](https://github.com/$REPO) — it really helps.
+⭐ 喜欢 $PRODUCT 的话，[给仓库点个 Star](https://github.com/$REPO) 支持一下 · Like $PRODUCT? [Star the repository](https://github.com/$REPO) — it really helps.
 
 NOTES
 cat "$TMP/notes.md" >>"$TMP/gh-notes.md"
@@ -434,10 +436,17 @@ fi
 
 # ── 3. GitHub: a draft release ───────────────────────────────────────────
 step "3/5 GitHub $([[ $GITHUB == 1 ]] && echo "$REPO $TAG" || echo '(off; --github to publish there)')"
+# Print the destination once, so a release built for the wrong repository is
+# obvious before any upload starts.
+echo "release: repo=$REPO title=$PRODUCT $VERSION"
 gh_() { if [[ -n "${GH_TOKEN_FILE:-}" ]]; then GH_TOKEN="$(tr -d '[:space:]' <"$GH_TOKEN_FILE")" gh "$@"; else gh "$@"; fi; }
 run_gh() { if [[ $DRY == 1 ]]; then printf '  [dry-run] gh %s\n' "$(quote "$@")"; else gh_ "$@"; fi; }
 GH_PATHS=()
 for name in "${GH_FILES[@]}"; do GH_PATHS+=("$DIST/$name"); done
+# The iOS build is a separate file, outside update.json/SHA256SUMS; only this
+# version's IPA belongs on this release, never an older one left in dist/.
+IPA="$DIST/$PRODUCT_FILE-$VERSION-ios-unsigned.ipa"
+[[ -f "$IPA" ]] && GH_PATHS+=("$IPA")
 GH_PATHS+=("$TMP/github/update.json")
 GH_DRAFT=1
 if [[ $GITHUB == 1 ]]; then
@@ -447,7 +456,7 @@ if [[ $GITHUB == 1 ]]; then
   if [[ -z "$info" ]]; then
     pre=()
     [[ "$VERSION" == *-* ]] && pre=(--prerelease)
-    run_gh release create "$TAG" "${GH_PATHS[@]}" --repo "$REPO" --title "DSH Go $VERSION" --notes-file "$TMP/gh-notes.md" --draft "${pre[@]}" \
+    run_gh release create "$TAG" "${GH_PATHS[@]}" --repo "$REPO" --title "$PRODUCT $VERSION" --notes-file "$TMP/gh-notes.md" --draft "${pre[@]}" \
       || die "gh release create failed"
   else
     GH_DRAFT=$(jq -r 'if .isDraft then 1 else 0 end' <<<"$info")

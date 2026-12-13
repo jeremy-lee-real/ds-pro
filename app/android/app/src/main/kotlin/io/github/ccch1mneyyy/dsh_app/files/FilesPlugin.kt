@@ -38,10 +38,11 @@ import kotlin.concurrent.thread
  *
  * - `resolveGuest {path}` → host path of a local-engine file, or null.
  * - `listOutputs {depth}` → up to 500 most recently modified `[{path, bytes, modified}]` from
- *   `/sdcard/Download/DSH-Go` and the old `/sdcard/Download/DSH`
+ *   `/sdcard/Download/DS Pro`, and the folders the app used before it was called DS Pro
+ *   (`/sdcard/Download/DSH-Go`, `/sdcard/Download/DSH`)
  *   (guest paths; empty without phone storage).
  * - `open {path, mime, name, chooser}` → ACTION_VIEW through this app's FileProvider.
- * - `saveToDownloads {path, name, mime}` → shown location (`Download/DSH-Go/x.pdf`):
+ * - `saveToDownloads {path, name, mime}` → shown location (`Download/DS Pro/x.pdf`):
  *   MediaStore Downloads on API 29+, the public Downloads directory before
  *   (asks for the storage permission when needed).
  *
@@ -300,7 +301,7 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
             }
         }
         // The old folder too: earlier chats' files, and a user's own AGENTS.md that still names it.
-        for (folder in listOf(SUBDIR, LEGACY_SUBDIR)) walk(File(hostRoot, "${Environment.DIRECTORY_DOWNLOADS}/$folder"), 1)
+        for (folder in listOf(SUBDIR) + LEGACY_SUBDIRS) walk(File(hostRoot, "${Environment.DIRECTORY_DOWNLOADS}/$folder"), 1)
         return out.sortedByDescending { it["modified"] as Long }.take(MAX_OUTPUTS)
     }
 
@@ -338,11 +339,11 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
 
     companion object {
         const val CHANNEL = "dsh/files"
-        /** `Download/DSH-Go`: saved files, and the local engine's output folder (GuestSetup). No
+        /** `Download/DS Pro`: saved files, and the local engine's output folder (GuestSetup). No
          *  space: the agent types this path into shell commands. */
-        private const val SUBDIR = "DSH-Go"
-        /** The folder before the app was called DS Pro; nothing is written there any more. */
-        private const val LEGACY_SUBDIR = "DSH"
+        private const val SUBDIR = "DS Pro"
+        /** The folders before the app was called DS Pro; nothing is written there any more. */
+        private val LEGACY_SUBDIRS = listOf("DSH-Go", "DSH")
         private const val STORAGE_REQUEST = 0x5d6
         private const val MAX_OUTPUTS = 500
 
