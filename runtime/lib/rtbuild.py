@@ -373,12 +373,24 @@ def patch_names(patches):
         names = [line.strip() for line in source if line.strip() and not line.lstrip().startswith("#")]
     if not names or len(names) != len(set(names)):
         sys.exit("%s: empty or duplicate patch order" % series)
-    available = {name for name in os.listdir(patches) if name.endswith(".diff")}
+    available = {os.path.relpath(os.path.join(root, name), patches).replace(os.sep, "/")
+                 for root, _, files in os.walk(patches)
+                 for name in files if name.endswith(".diff")}
     listed = set(names)
     if listed != available:
         sys.exit("%s: unlisted patches %s; unknown entries %s"
                  % (series, sorted(available - listed), sorted(listed - available)))
     return names
+
+
+def patch_name_ok(name):
+    """A diff at the patch root, companion/, or ohos/; no traversal or absolute paths."""
+    if not isinstance(name, str) or not name.endswith(".diff") or "\\" in name or name.startswith("/"):
+        return False
+    parts = name.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return False
+    return len(parts) == 1 or (len(parts) == 2 and parts[0] in ("companion", "ohos"))
 
 
 def select_dsh_patches(pins, directory, target):
@@ -394,8 +406,7 @@ def select_dsh_patches(pins, directory, target):
         sys.exit("targetSets must declare exactly android and ohos")
     declared = set()
     for platform, names in sets.items():
-        if not isinstance(names, list) or any(not isinstance(name, str) or not name.endswith(".diff")
-                                             or os.path.basename(name) != name or "\\" in name for name in names):
+        if not isinstance(names, list) or any(not patch_name_ok(name) for name in names):
             sys.exit("invalid patch names in targetSets." + platform)
         if len(names) != len(set(names)):
             sys.exit("duplicate patch in targetSets." + platform)
