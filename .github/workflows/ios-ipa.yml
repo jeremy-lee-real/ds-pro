@@ -92,13 +92,22 @@ jobs:
       - name: 安装 iSH 与手机构建工具
         run: |
           # Xcode 的构建阶段会再调一次 build-guest-addon → build-ish，这些必须在 PATH 上。
-          # Homebrew 把 ld.lld 单独做成一个 formula，不在 llvm 里。
-          brew install llvm lld
+          # macos-15-intel 预装 llvm@18（含 ld.lld）；Intel 上新版 llvm 没 bottle 会源码编译，
+          # 优先用预装的，避免卡在 brew。没有时再装 llvm + lld。
+          llvm_prefix="$(brew --prefix llvm@18 2>/dev/null || true)"
+          if [ -n "$llvm_prefix" ] && [ -x "$llvm_prefix/bin/ld.lld" ]; then
+            llvm_dir="$llvm_prefix/bin"
+            lld_dir=""
+          else
+            brew install llvm lld
+            llvm_dir="$(brew --prefix llvm)/bin"
+            lld_dir="$(brew --prefix lld)/bin"
+          fi
           python3 -m venv "$RUNNER_TEMP/ish-tools"
           "$RUNNER_TEMP/ish-tools/bin/pip" install meson==1.7.2 ninja==1.11.1.4
-          for dir in "$RUNNER_TEMP/ish-tools/bin" "$(brew --prefix llvm)/bin" "$(brew --prefix lld)/bin"; do
-            echo "$dir" >> "$GITHUB_PATH"
-          done
+          echo "$RUNNER_TEMP/ish-tools/bin" >> "$GITHUB_PATH"
+          echo "$llvm_dir" >> "$GITHUB_PATH"
+          if [ -n "$lld_dir" ]; then echo "$lld_dir" >> "$GITHUB_PATH"; fi
           # 手机侧的 Rust 库（tooling/ios/phone-self-runner）按仓库里的 rust-toolchain.toml 定版本。
           if ! command -v cargo >/dev/null 2>&1; then
             curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
