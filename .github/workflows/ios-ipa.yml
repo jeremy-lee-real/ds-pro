@@ -33,7 +33,8 @@ jobs:
     timeout-minutes: 150
     env:
       FLUTTER_VERSION: 3.47.7
-      FLUTTER_SHA256: dd9da574c3168460550117eb0e8dd0313ae934fabf64a82a6d557fff5fd1422e
+      FLUTTER_SHA256_ARM64: dd9da574c3168460550117eb0e8dd0313ae934fabf64a82a6d557fff5fd1422e
+      FLUTTER_SHA256_X64: 17d39b000a5d0681e3f7b61a105a36f6f31dd41ab9073f625fd466f38035f901
       # 引擎准备阶段的下载与解包产物（约 1GB）。放在 workspace 的上一级：prepare-inputs.py
       # 拒绝仓库内的路径。
       DSH_IOS_ENGINE_WORK: ${{ github.workspace }}/../ios-engine-work
@@ -59,10 +60,17 @@ jobs:
 
       - name: 安装 Flutter
         run: |
-          archive="flutter_macos_arm64_${FLUTTER_VERSION}-stable.zip"
+          # macos-26-intel 是 x64；arm64 runner 用 arm64 包，注意两者文件名不同。
+          if [ "$(uname -m)" = "arm64" ]; then
+            archive="flutter_macos_arm64_${FLUTTER_VERSION}-stable.zip"
+            sha="$FLUTTER_SHA256_ARM64"
+          else
+            archive="flutter_macos_${FLUTTER_VERSION}-stable.zip"
+            sha="$FLUTTER_SHA256_X64"
+          fi
           curl -fsSL -o "$RUNNER_TEMP/$archive" \
             "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/$archive"
-          echo "$FLUTTER_SHA256  $RUNNER_TEMP/$archive" | shasum -a 256 -c -
+          echo "$sha  $RUNNER_TEMP/$archive" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/$archive" -x 'flutter/bin/cache/artifacts/engine/android-*/*' -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
 
