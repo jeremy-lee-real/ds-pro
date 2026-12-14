@@ -349,19 +349,21 @@ def required_entries(repo: Path):
     return sorted(set(entries))
 
 
-def check_patches(repo: Path, prefix: Path, target_report: Path):
+def check_patches(repo: Path, prefix: Path, target_report: Path, config):
     spec = importlib.util.spec_from_file_location('ohos_rtbuild', repo / 'runtime/lib/rtbuild.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    pins = json.loads((repo / 'runtime/patches/pins.json').read_text())
-    names, _ = module.select_dsh_patches(pins, str(repo / 'runtime/patches'), 'ohos')
-    _, identity = module.dsh_patch_inputs(pins, str(repo / 'runtime/patches'), names, 'ohos', '0.2.2-rc.1')
+    patches = repo / 'runtime' / config.get('patches', 'patches')
+    version = config['dshVersion']
+    pins = json.loads((patches / 'pins.json').read_text())
+    names, _ = module.select_dsh_patches(pins, str(patches), 'ohos')
+    _, identity = module.dsh_patch_inputs(pins, str(patches), names, 'ohos', version)
     report = json.loads(target_report.read_text())
-    if report.get('target') != 'ohos' or report.get('dshVersion') != '0.2.2-rc.1' or report.get('inputSha256') != identity:
+    if report.get('target') != 'ohos' or report.get('dshVersion') != version or report.get('inputSha256') != identity:
         raise ValueError('Requires the current actual --target ohos patch report')
     final = {}
     for name in names:
-        final.update(pins['patches'][name]['0.2.2-rc.1'])
+        final.update(pins['patches'][name][version])
     for relative, pin in final.items():
         if digest((prefix / relative).read_bytes()) != pin['after']:
             raise ValueError(f'Patched input is not the final selected OHOS state: {relative}')
@@ -440,7 +442,7 @@ def assemble(args):
     input_module = importlib.util.module_from_spec(input_spec)
     input_spec.loader.exec_module(input_module)
     receipt_identity = input_module.verify_inputs(args.prepared_inputs, config, dsh, process)
-    patch_identity = check_patches(repo, dsh, args.target_report)
+    patch_identity = check_patches(repo, dsh, args.target_report, config)
     regex = args.regex_artifact.resolve(strict=True)
     if digest(regex.read_bytes()) != config['regexSha256']:
         raise ValueError('Private RE2 artifact differs from the locked output')
