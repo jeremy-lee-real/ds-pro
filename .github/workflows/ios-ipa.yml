@@ -27,9 +27,10 @@ concurrency:
 
 jobs:
   ipa:
-    # arm64 托管 runner（macos-26 / macos-15）连续三次排队 15 分钟无法分配，改用 Intel 池的
-    # macos-26-intel（镜像自带 Xcode 26.6，无需回退）；iOS 设备切片仍按 arm64 交叉编译。
-    runs-on: macos-26-intel
+    # arm64 托管 runner 连续三次排队 15 分钟无法分配；macos-26-intel 虽能拿到机器，但 Homebrew
+    # 在 macOS 26 Intel 上没有 llvm bottle、源码编译 70 分钟仍未完成。改用 macOS 15 Intel 池，
+    # 镜像自带 Xcode 26.3（下面的选择步骤自动回退），brew 有 Intel bottle。
+    runs-on: macos-15-intel
     timeout-minutes: 150
     env:
       FLUTTER_VERSION: 3.47.7
